@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dbn-runtime-config
+  namespace: dubai-biznavigator
+data:
+  ENVIRONMENT: "production"
+  INTEGRATION_ENVIRONMENT: "production"
+  INTEGRATION_SECRETS_PROVIDER: "vault"
+  LANGSMITH_TRACING: "false"
+  LANGSMITH_OTEL_ENABLED: "false"
+  LANGFUSE_ENABLED: "true"
+  LANGFUSE_BASE_URL: "http://dbn-langfuse.dubai-biznavigator.svc.cluster.local:3000"
+  MEM0_PROVIDER: "pgvector_oss"
+  S3_REGION: "me-central-1"
+  S3_SSE_ALGORITHM: "aws:kms"
+  S3_USE_SSL: "true"
+  LOG_JSON: "true"
+  LOG_LEVEL: "INFO"
+  REGULATORY_MONITOR_INTERVAL_MINUTES: "360"

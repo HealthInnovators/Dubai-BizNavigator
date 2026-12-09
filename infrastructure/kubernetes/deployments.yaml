@@ -1,0 +1,242 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dbn-backend
+  namespace: dubai-biznavigator
+  labels:
+    app: dbn-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dbn-backend
+  template:
+    metadata:
+      labels:
+        app: dbn-backend
+        tier: api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: ghcr.io/dbn/dbn-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: dbn-runtime-config
+            - secretRef:
+                name: dbn-secrets
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dbn-backend
+  namespace: dubai-biznavigator
+spec:
+  type: ClusterIP
+  selector:
+    app: dbn-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dbn-frontend
+  namespace: dubai-biznavigator
+  labels:
+    app: dbn-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dbn-frontend
+  template:
+    metadata:
+      labels:
+        app: dbn-frontend
+        tier: web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: frontend
+          image: ghcr.io/dbn/dbn-frontend:latest
+          ports:
+            - containerPort: 3000
+              name: http
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: NEXT_PUBLIC_API_BASE_URL
+              value: "https://app.biznavigator.ae"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dbn-frontend
+  namespace: dubai-biznavigator
+spec:
+  type: ClusterIP
+  selector:
+    app: dbn-frontend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dbn-agent-worker
+  namespace: dubai-biznavigator
+  labels:
+    app: dbn-agent-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dbn-agent-worker
+  template:
+    metadata:
+      labels:
+        app: dbn-agent-worker
+        tier: worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent-worker
+          image: ghcr.io/dbn/dbn-agent-worker:latest
+          envFrom:
+            - configMapRef:
+                name: dbn-runtime-config
+            - secretRef:
+                name: dbn-secrets
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "768Mi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os, time; st=os.stat('/tmp/dbn_worker_heartbeat'); assert time.time()-st.st_mtime < 90"
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dbn-regulatory-monitor
+  namespace: dubai-biznavigator
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: dbn-regulatory-monitor
+            tier: worker
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: monitor-worker
+              image: ghcr.io/dbn/dbn-monitor-worker:latest
+              command: ["python", "-m", "app.workers.runner", "--task", "regulatory_monitor"]
+              envFrom:
+                - configMapRef:
+                    name: dbn-runtime-config
+                - secretRef:
+                    name: dbn-secrets
+              resources:
+                requests:
+                  cpu: "250m"
+                  memory: "512Mi"
+                limits:
+                  cpu: "1000m"
+                  memory: "1Gi"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]

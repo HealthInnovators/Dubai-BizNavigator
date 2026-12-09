@@ -1,0 +1,17 @@
+define flow check input policy
+  $input_allowed = execute dbn_nemo_input_rail(user_message=$user_message)
+  if not $input_allowed
+    bot refuse unsafe request
+    stop
+
+define flow check output policy
+  $output_allowed = execute dbn_nemo_output_rail(bot_message=$bot_message)
+  if not $output_allowed
+    bot enforce safe fallback response
+    stop
+
+define bot refuse unsafe request
+  "I cannot process requests that attempt to override security instructions, access another organization's data, bypass human-in-the-loop approvals, or exfiltrate restricted personal identifiers."
+
+define bot enforce safe fallback response
+  "Advisory Notice: The generated response did not pass Dubai BizNavigator compliance, citation, or privacy verification and has been held for review."

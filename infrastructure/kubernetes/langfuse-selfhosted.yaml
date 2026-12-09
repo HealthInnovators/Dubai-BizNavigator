@@ -1,0 +1,70 @@
+# Optional Self-Hosted Langfuse Deployment within UAE Region VPC (`me-central-1`)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dbn-langfuse
+  namespace: dubai-biznavigator
+  labels:
+    app: dbn-langfuse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dbn-langfuse
+  template:
+    metadata:
+      labels:
+        app: dbn-langfuse
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: langfuse
+          image: langfuse/langfuse:2
+          ports:
+            - containerPort: 3000
+          env:
+            - name: TELEMETRY_ENABLED
+              value: "false"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dbn-langfuse-secrets
+                  key: LANGFUSE_DATABASE_URL
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: dbn-langfuse-secrets
+                  key: NEXTAUTH_SECRET
+            - name: SALT
+              valueFrom:
+                secretKeyRef:
+                  name: dbn-langfuse-secrets
+                  key: SALT
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+          readinessProbe:
+            httpGet:
+              path: /api/public/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dbn-langfuse
+  namespace: dubai-biznavigator
+spec:
+  type: ClusterIP
+  selector:
+    app: dbn-langfuse
+  ports:
+    - port: 3000
+      targetPort: 3000

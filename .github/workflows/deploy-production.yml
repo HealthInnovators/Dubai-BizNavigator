@@ -1,0 +1,53 @@
+name: Production Deploy — Dubai BizNavigator (UAE Region)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production-uae
+
+jobs:
+  vulnerability-and-chart-validation:
+    name: Validate Helm Chart, Manifests & Container Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint & Template Helm Chart (Staging & UAE Prod)
+        run: |
+          helm lint infrastructure/helm/dubai-biznavigator
+          helm template dbn-prod infrastructure/helm/dubai-biznavigator \
+            -f infrastructure/helm/dubai-biznavigator/values-uae-prod.yaml > /dev/null
+      - name: Validate Docker Compose Stack Configuration
+        run: docker compose -f docker-compose.yml config -q
+      - name: Build Backend Image & Run Trivy Vulnerability Scan
+        uses: docker/build-push-action@v6
+        with:
+          context: ./apps/backend
+          file: infrastructure/docker/backend.Dockerfile
+          load: true
+          tags: dbn-backend:scan
+      - name: Trivy Image Scan (CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: dbn-backend:scan
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+  deploy-uae-helm:
+    name: Deploy Release (${{ inputs.environment }})
+    needs: [vulnerability-and-chart-validation]
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Production Deployment Gate
+        run: |
+          echo "Validated UAE Helm chart values for environment=${{ inputs.environment }}"

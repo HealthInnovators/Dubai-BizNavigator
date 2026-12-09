@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dbn.fullname" . }}-agent-worker
+  labels:
+    {{- include "dbn.labels" . | nindent 4 }}
+    tier: worker
+spec:
+  replicas: {{ .Values.agentWorker.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dbn.fullname" . }}-agent-worker
+  template:
+    metadata:
+      labels:
+        app: {{ include "dbn.fullname" . }}-agent-worker
+        tier: worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: agent-worker
+          image: "{{ .Values.agentWorker.image }}:{{ .Values.agentWorker.tag }}"
+          envFrom:
+            - configMapRef:
+                name: {{ include "dbn.fullname" . }}-config
+            - secretRef:
+                name: dbn-secrets
+          resources:
+            {{- toYaml .Values.agentWorker.resources | nindent 12 }}
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import os, time; st=os.stat('/tmp/dbn_worker_heartbeat'); assert time.time()-st.st_mtime < 90"]
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "dbn.fullname" . }}-monitor-worker
+spec:
+  schedule: {{ .Values.monitorWorker.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+          containers:
+            - name: monitor-worker
+              image: "{{ .Values.monitorWorker.image }}:{{ .Values.monitorWorker.tag }}"
+              command: ["python", "-m", "app.workers.runner", "--task", "regulatory_monitor"]
+              envFrom:
+                - configMapRef:
+                    name: {{ include "dbn.fullname" . }}-config
+                - secretRef:
+                    name: dbn-secrets

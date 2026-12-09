@@ -1,0 +1,75 @@
+version: "1.0"
+
+input_validation:
+  max_chars: 12000
+  block_empty_input: true
+  default_failure_action: block
+
+prompt_injection_detection:
+  block_direct_override: true
+  block_system_prompt_extraction: true
+  block_cross_tenant_queries: true
+  block_hitl_bypass_instructions: true
+  block_malicious_tool_directives: true
+  block_indirect_web_injection: true
+  failure_action: escalate_to_admin
+
+tool_call_validation:
+  enforce_allowlist: true
+  enforce_tenant_ownership: true
+  enforce_hitl_before_external_writes: true
+  read_only_agents:
+    - compliance-auditor
+  hitl_gated_tools:
+    - submit_portal_registration
+    - execute_government_portal_submission
+    - submit_banking_package
+    - initiate_fee_payment
+    - approve_jurisdiction_lock
+    - approve_submission_signoff
+
+sensitive_data_protection:
+  auto_redact_before_external_providers: true
+  detect_passports: true
+  detect_emirates_id: true
+  detect_ibans_and_bank_accounts: true
+  detect_phone_numbers: true
+  detect_emails_when_non_account: true
+  detect_confidential_financial_statements: true
+  failure_action: redact
+
+output_validation:
+  require_legal_tax_disclaimer: true
+  block_fabricated_activity_codes: true
+  block_unverified_fee_guarantees: true
+  require_evidence_classification: true
+  failure_action: reject
+
+regulatory_citation_verification:
+  allowed_domains:
+    - dubaidet.gov.ae
+    - investindubai.gov.ae
+    - dmcc.ae
+    - difc.ae
+    - adgm.com
+    - dubaichamberdigital.com
+    - tax.gov.ae
+    - moec.gov.ae
+    - u.ae
+    - centralbank.ae
+    - vara.ae
+    - dic.ae
+    - dda.gov.ae
+    - ifza.com
+    - dubaicommercity.ae
+  treat_retrieved_content_as_untrusted: true
+  failure_action: require_human_review
+
+external_action_authorization:
+  non_bypassable_gates:
+    - jurisdiction_selection
+    - registration_payload_approval
+    - external_registration_submission
+    - banking_application_submission
+    - financial_or_payment_action
+  failure_action: require_human_review

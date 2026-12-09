@@ -1,0 +1,26 @@
+global:
+  environment: staging
+  region: me-central-1
+
+domain: staging.biznavigator.ae
+
+backend:
+  replicas: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 4
+
+frontend:
+  replicas: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 3
+
+agentWorker:
+  replicas: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 4
+
+secrets:
+  remoteKey: dbn/staging/core-credentials

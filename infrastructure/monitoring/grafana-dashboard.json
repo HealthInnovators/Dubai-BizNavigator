@@ -1,0 +1,43 @@
+{
+  "title": "Dubai BizNavigator — Production SRE & AI Operations",
+  "schemaVersion": 39,
+  "tags": ["dubai-biznavigator", "uae", "production"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "API Availability & Readiness",
+      "type": "stat",
+      "targets": [{ "expr": "avg(up{job=\"dbn-backend\"})" }]
+    },
+    {
+      "id": 2,
+      "title": "Agent Worker Healthy Replicas",
+      "type": "stat",
+      "targets": [{ "expr": "sum(kube_pod_status_ready{pod=~\"dbn-agent-worker.*\",condition=\"true\"})" }]
+    },
+    {
+      "id": 3,
+      "title": "API Request Latency p95 (s)",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app=\"dbn-backend\"}[5m])) by (le))" }]
+    },
+    {
+      "id": 4,
+      "title": "PostgreSQL Active Sessions",
+      "type": "timeseries",
+      "targets": [{ "expr": "pg_stat_activity_count{datname=\"dubai_biznavigator\"}" }]
+    },
+    {
+      "id": 5,
+      "title": "Guardrail Blocks & PII Redaction Events",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(dbn_guardrail_blocks_total[5m])" }]
+    },
+    {
+      "id": 6,
+      "title": "Pod CPU & Memory Saturation",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"dubai-biznavigator\"}[5m])) by (pod)" }]
+    }
+  ]
+}

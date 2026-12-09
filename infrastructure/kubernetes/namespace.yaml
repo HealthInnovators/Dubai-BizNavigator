@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dubai-biznavigator
+  labels:
+    app.kubernetes.io/name: dubai-biznavigator
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    data-residency: uae-central-me-central-1
