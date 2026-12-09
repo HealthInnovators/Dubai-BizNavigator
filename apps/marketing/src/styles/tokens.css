@@ -1,0 +1,65 @@
+/**
+ * Dubai BizNavigator — Visual Design System Tokens
+ * Palette: Deep Navy, Warm White, Muted Gold, and Restrained Teal
+ * Contrast calibrated for WCAG 2.1 AA / AAA (>= 4.5:1 text ratios).
+ */
+
+:root {
+  /* Deep Navy Core */
+  --navy-950: 216 62% 7%; /* #07101E - Footer & deepest backdrop */
+  --navy-900: 217 58% 10%; /* #0B172A - Primary ink, primary buttons, dark showcase */
+  --navy-800: 216 55% 17%; /* #132642 - Primary button hover, secondary dark surface */
+  --navy-700: 216 51% 24%; /* #1E375C - Structural borders inside dark showcases */
+
+  /* Warm White Surfaces & Hairlines */
+  --warm-white-50: 40 33% 97%; /* #FAF8F4 - Global editorial page canvas */
+  --warm-white-0: 0 0% 100%; /* #FFFFFF - Crisp elevated cards & inputs */
+  --warm-sand-100: 42 33% 93%; /* #F3EFE6 - Soft warm secondary fills */
+  --border-warm: 40 22% 86%; /* #E4DFD5 - 1px architectural hairlines */
+  --input-warm: 39 18% 80%; /* #D5CFC4 - Form control borders */
+
+  /* Muted Gold Accents */
+  --gold-700: 41 66% 33%; /* #8A681C - Contrast-safe links & eyebrows on light (>= 4.9:1) */
+  --gold-500: 42 51% 51%; /* #C29B40 - Muted gold highlights, dark CTAs & borders */
+  --gold-100: 42 54% 92%; /* #F6EFE0 - Soft gold badge background */
+
+  /* Restrained Teal Accents */
+  --teal-700: 178 77% 24%; /* #0E6B68 - Verified status & checkmarks on light (>= 6.1:1) */
+  --teal-400: 177 57% 42%; /* #2DA6A0 - Active indicator accents inside navy panels */
+  --teal-100: 176 41% 93%; /* #E6F4F3 - Soft teal badge & confirmation surface */
+
+  /* Neutral Text */
+  --slate-600: 215 19% 35%; /* #475569 - Secondary body copy (>= 7:1 on warm white) */
+
+  /* Semantic Shadcn-Compatible Mapping */
+  --background: var(--warm-white-50);
+  --foreground: var(--navy-900);
+  --card: var(--warm-white-0);
+  --card-foreground: var(--navy-900);
+  --primary: var(--navy-900);
+  --primary-foreground: 0 0% 100%;
+  --secondary: var(--warm-sand-100);
+  --secondary-foreground: var(--navy-900);
+  --accent: var(--gold-700);
+  --accent-foreground: 0 0% 100%;
+  --muted: var(--warm-sand-100);
+  --muted-foreground: var(--slate-600);
+  --border: var(--border-warm);
+  --input: var(--input-warm);
+  --ring: var(--teal-700);
+
+  /* High-Contrast Dark Showcase Frame */
+  --surface-dark: var(--navy-900);
+  --surface-dark-deep: var(--navy-950);
+  --surface-dark-elevated: var(--navy-800);
+  --surface-dark-foreground: 40 33% 97%;
+  --surface-dark-muted: 215 22% 72%;
+  --surface-dark-border: var(--navy-700);
+
+  /* Radii & Shadows */
+  --radius: 0.75rem;
+  --shadow-xs: 0 1px 2px rgba(11, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(11, 23, 42, 0.06), 0 1px 3px rgba(11, 23, 42, 0.04);
+  --shadow-md: 0 10px 24px -6px rgba(11, 23, 42, 0.09);
+  --shadow-mockup: 0 24px 48px -12px rgba(7, 16, 30, 0.24);
+}
