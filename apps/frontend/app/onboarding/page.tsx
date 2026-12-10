@@ -3,9 +3,10 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Building2, FolderPlus, MailOpen } from "lucide-react";
+import { Building2, CheckCircle2, FolderPlus, MailOpen } from "lucide-react";
 import { FoundationShell } from "@/components/layout/FoundationShell";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -60,19 +61,23 @@ function OnboardingContent() {
     }
   }
 
+  const activeOrgName =
+    principal?.organizations.find((o) => o.organization_id === principal.tenant_id)
+      ?.organization_name ?? "Your Organization";
+
   async function handleCreateWorkspace(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
     setBusy(true);
     try {
-      await createWorkspace({
+      const ws = await createWorkspace({
         name: wsName,
         ...(companyName.trim() ? { company_name: companyName.trim() } : {}),
         ...(industrySector.trim() ? { industry_sector: industrySector.trim() } : {}),
       });
-      setSuccess("Startup setup workspace created.");
-      router.push("/organization");
+      setSuccess("Business workspace created. Opening 9-step setup wizard...");
+      router.push(`/workspaces/${ws.id}/profile`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create workspace");
     } finally {
@@ -106,15 +111,107 @@ function OnboardingContent() {
       {error && <Alert variant="destructive">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
 
+      {principal ? (
+        <Card className="border-primary/30 bg-card/70">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <span>
+                  Active Organization Ready: <span className="text-primary">{activeOrgName}</span>
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground max-w-3xl">
+                Your account organization was provisioned automatically during registration. For
+                your first Dubai company setup, use{" "}
+                <strong className="text-foreground">Initialize Business Workspace</strong> on the
+                left. Only use <strong className="text-foreground">Create New Organization</strong>{" "}
+                if you need a completely separate tenant with its own team roles and data residency.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/dashboard">
+                <Button variant="outline" size="sm">
+                  Go to Dashboard
+                </Button>
+              </Link>
+              <Link href="/workspaces/new">
+                <Button variant="ghost" size="sm">
+                  Open 9-Step Setup Wizard
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
       <div className="grid gap-6 md:grid-cols-2">
+        <Card className="border-primary/40 bg-primary/5">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <FolderPlus className="h-5 w-5 text-primary" />
+                Initialize Business Workspace
+              </CardTitle>
+              <Badge>Recommended Next Step</Badge>
+            </div>
+            <CardDescription>
+              Create your Dubai company setup project inside <strong>{activeOrgName}</strong> to run
+              licensing comparisons, registration prep, banking plans, and tax compliance.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!principal ? (
+              <p className="text-xs text-muted-foreground">Sign in to initialize workspaces.</p>
+            ) : (
+              <form onSubmit={(e) => void handleCreateWorkspace(e)} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="wsName">Workspace Title</Label>
+                  <Input
+                    id="wsName"
+                    required
+                    value={wsName}
+                    onChange={(e) => setWsName(e.target.value)}
+                    placeholder="Dubai Free Zone Expansion 2026"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="companyName">Proposed Entity Name</Label>
+                  <Input
+                    id="companyName"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="Desert Cloud AI FZ-LLC"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="industrySector">Industry Sector</Label>
+                  <Input
+                    id="industrySector"
+                    value={industrySector}
+                    onChange={(e) => setIndustrySector(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={busy}>
+                  Create Business Workspace &amp; Start Setup
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary" />
-              Create New Organization
-            </CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-muted-foreground" />
+                Create New Organization
+              </CardTitle>
+              <Badge variant="outline">Optional · Separate Tenant</Badge>
+            </div>
             <CardDescription>
-              Establish a multi-tenant UAE expansion organization and switch into it immediately.
+              Optional: Only create a separate organization if you manage an independent holding
+              group or client company needing isolated team access and regional data residency.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -164,59 +261,8 @@ function OnboardingContent() {
                     <option value="eu-central-1">AWS eu-central-1 (EU GDPR)</option>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full" disabled={busy}>
-                  Provision Organization
-                </Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FolderPlus className="h-5 w-5 text-primary" />
-              Initialize Business Workspace
-            </CardTitle>
-            <CardDescription>
-              Create a dedicated Dubai Mainland or Free Zone incorporation workspace inside your
-              active organization.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!principal ? (
-              <p className="text-xs text-muted-foreground">Sign in to initialize workspaces.</p>
-            ) : (
-              <form onSubmit={(e) => void handleCreateWorkspace(e)} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="wsName">Workspace Title</Label>
-                  <Input
-                    id="wsName"
-                    required
-                    value={wsName}
-                    onChange={(e) => setWsName(e.target.value)}
-                    placeholder="Dubai Free Zone Expansion 2026"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="companyName">Proposed Entity Name</Label>
-                  <Input
-                    id="companyName"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Desert Cloud AI FZ-LLC"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="industrySector">Industry Sector</Label>
-                  <Input
-                    id="industrySector"
-                    value={industrySector}
-                    onChange={(e) => setIndustrySector(e.target.value)}
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={busy}>
-                  Create Business Workspace
+                <Button type="submit" variant="outline" className="w-full" disabled={busy}>
+                  Provision Separate Organization
                 </Button>
               </form>
             )}
