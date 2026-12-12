@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dbn.fullname" . }}-backend
+  labels:
+    {{- include "dbn.labels" . | nindent 4 }}
+    tier: api
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dbn.fullname" . }}-backend
+  template:
+    metadata:
+      labels:
+        app: {{ include "dbn.fullname" . }}-backend
+        tier: api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image }}:{{ .Values.backend.tag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: {{ include "dbn.fullname" . }}-config
+            - secretRef:
+                name: dbn-secrets
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dbn.fullname" . }}-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "dbn.fullname" . }}-backend
+  ports:
+    - port: 8000
+      targetPort: 8000

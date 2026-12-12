@@ -1,0 +1,6 @@
+apiVersion: v2
+name: dubai-biznavigator
+description: Production UAE enterprise SaaS Helm chart for Dubai BizNavigator API, Frontend, Agent Workers & Monitoring
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

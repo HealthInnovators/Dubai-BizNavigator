@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dbn.fullname" . }}-frontend
+  labels:
+    {{- include "dbn.labels" . | nindent 4 }}
+    tier: web
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dbn.fullname" . }}-frontend
+  template:
+    metadata:
+      labels:
+        app: {{ include "dbn.fullname" . }}-frontend
+        tier: web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image }}:{{ .Values.frontend.tag }}"
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: NEXT_PUBLIC_API_BASE_URL
+              value: "https://{{ .Values.domain }}"
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dbn.fullname" . }}-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "dbn.fullname" . }}-frontend
+  ports:
+    - port: 3000
+      targetPort: 3000

@@ -1,0 +1,3286 @@
+[
+  {
+    "id": "tech_01",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "DesertPulse AI Tech",
+      "industry_sector": "AI Robotics Software",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "flexi_desk",
+      "capital_aed": 85000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DesertPulse AI Tech building AI Robotics Software solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "tech_02",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "FalconCompute Hardware AI",
+      "industry_sector": "Enterprise Tech & IoT Platform",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "flexi_desk",
+      "capital_aed": 85000,
+      "preferred_bank_tier": "digital",
+      "business_description": "FalconCompute Hardware AI building Enterprise Tech & IoT Platform solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "tech_03",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "OnshoreCity SmartTech",
+      "industry_sector": "Smart City UAE IoT Deployment",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": true,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 150000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "OnshoreCity SmartTech building Smart City UAE IoT Deployment solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "tech_04",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "OasisVision AR Studio",
+      "industry_sector": "Spatial Computing Tech Startup",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "flexi_desk",
+      "capital_aed": 85000,
+      "preferred_bank_tier": "digital",
+      "business_description": "OasisVision AR Studio building Spatial Computing Tech Startup solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "tech_05",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "MirageCyber Defense",
+      "industry_sector": "Cybersecurity Enterprise Tech",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "flexi_desk",
+      "capital_aed": 85000,
+      "preferred_bank_tier": "digital",
+      "business_description": "MirageCyber Defense building Cybersecurity Enterprise Tech solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "tech_06",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "DuneMed Clinical AI",
+      "industry_sector": "Onshore HealthTech AI Diagnostics",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": true,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 150000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "DuneMed Clinical AI building Onshore HealthTech AI Diagnostics solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "tech_07",
+    "category": "technology_startup",
+    "input": {
+      "company_name": "VertexEdge EdgeCloud",
+      "industry_sector": "Distributed Compute Software",
+      "revenue_model": "B2B Tech Platform Licensing",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "flexi_desk",
+      "capital_aed": 85000,
+      "preferred_bank_tier": "digital",
+      "business_description": "VertexEdge EdgeCloud building Distributed Compute Software solutions.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "Commercial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "saas_01",
+    "category": "saas",
+    "input": {
+      "company_name": "CedarDev Cloud SaaS",
+      "industry_sector": "B2B SaaS Infrastructure",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "CedarDev Cloud SaaS cloud-hosted B2B SaaS Infrastructure.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "saas_02",
+    "category": "saas",
+    "input": {
+      "company_name": "QubitFlow Workflow SaaS",
+      "industry_sector": "Enterprise Automation SaaS",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "QubitFlow Workflow SaaS cloud-hosted Enterprise Automation SaaS.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "saas_03",
+    "category": "saas",
+    "input": {
+      "company_name": "GulfGov Public SaaS",
+      "industry_sector": "UAE Public-Sector SaaS",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "GulfGov Public SaaS cloud-hosted UAE Public-Sector SaaS.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      }
+    ]
+  },
+  {
+    "id": "saas_04",
+    "category": "saas",
+    "input": {
+      "company_name": "PulseCRM Enterprise",
+      "industry_sector": "B2B CRM SaaS Platform",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "PulseCRM Enterprise cloud-hosted B2B CRM SaaS Platform.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "saas_05",
+    "category": "saas",
+    "input": {
+      "company_name": "DataHarbor BI Cloud",
+      "industry_sector": "Cloud Analytics SaaS",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DataHarbor BI Cloud cloud-hosted Cloud Analytics SaaS.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "saas_06",
+    "category": "saas",
+    "input": {
+      "company_name": "DubaiSchool EdTech SaaS",
+      "industry_sector": "Onshore UAE K12 SaaS",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DubaiSchool EdTech SaaS cloud-hosted Onshore UAE K12 SaaS.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "saas_07",
+    "category": "saas",
+    "input": {
+      "company_name": "LedgerOps Billing SaaS",
+      "industry_sector": "Subscription Billing Software",
+      "revenue_model": "Annual Recurring B2B SaaS",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "coworking",
+      "capital_aed": 90000,
+      "preferred_bank_tier": "digital",
+      "business_description": "LedgerOps Billing SaaS cloud-hosted Subscription Billing Software.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "6201",
+        "Software",
+        "6311"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "cons_01",
+    "category": "consulting",
+    "input": {
+      "company_name": "Meridian Strategy Advisory",
+      "industry_sector": "Management Consultancy",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": true,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "Meridian Strategy Advisory delivering Management Consultancy.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "cons_02",
+    "category": "consulting",
+    "input": {
+      "company_name": "AlNoor ESG Advisory",
+      "industry_sector": "Global Sustainability Consulting",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "AlNoor ESG Advisory delivering Global Sustainability Consulting.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DMCC",
+        "DIC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "cons_03",
+    "category": "consulting",
+    "input": {
+      "company_name": "Emirates Cloud Architects",
+      "industry_sector": "Onshore IT Consultancy",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": true,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "Emirates Cloud Architects delivering Onshore IT Consultancy.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      }
+    ]
+  },
+  {
+    "id": "cons_04",
+    "category": "consulting",
+    "input": {
+      "company_name": "GulfSupply Ops Consulting",
+      "industry_sector": "Regional Supply Chain Advisory",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "GulfSupply Ops Consulting delivering Regional Supply Chain Advisory.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "cons_05",
+    "category": "consulting",
+    "input": {
+      "company_name": "FalconBrand Design Studio",
+      "industry_sector": "Digital & Brand Consultancy",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "FalconBrand Design Studio delivering Digital & Brand Consultancy.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "cons_06",
+    "category": "consulting",
+    "input": {
+      "company_name": "DuneHR Talent Partners",
+      "industry_sector": "Onshore Executive Advisory",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": true,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DuneHR Talent Partners delivering Onshore Executive Advisory.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "cons_07",
+    "category": "consulting",
+    "input": {
+      "company_name": "HorizonM&A Boutique",
+      "industry_sector": "Cross-Border Tech Advisory",
+      "revenue_model": "Professional Advisory Retainers",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 60000,
+      "preferred_bank_tier": "digital",
+      "business_description": "HorizonM&A Boutique delivering Cross-Border Tech Advisory.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DIFC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "7020",
+        "Commercial",
+        "Software"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "ecom_01",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "MarhabaDirect Store",
+      "industry_sector": "Onshore UAE E-Commerce Retail",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "MarhabaDirect Store operating Onshore UAE E-Commerce Retail.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "ecom_02",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "OasisBeauty D2C",
+      "industry_sector": "Onshore Consumer E-Commerce",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "OasisBeauty D2C operating Onshore Consumer E-Commerce.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "ecom_03",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "MENAClick CrossBorder",
+      "industry_sector": "GCC Digital E-Commerce",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "MENAClick CrossBorder operating GCC Digital E-Commerce.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DUBAI_COMMERCITY",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "ecom_04",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "DesertGear Activewear",
+      "industry_sector": "Onshore Apparel E-Commerce",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DesertGear Activewear operating Onshore Apparel E-Commerce.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      }
+    ]
+  },
+  {
+    "id": "ecom_05",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "SilkRoute Crafts Hub",
+      "industry_sector": "Global Artisan Marketplace",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "SilkRoute Crafts Hub operating Global Artisan Marketplace.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DUBAI_COMMERCITY",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "ecom_06",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "DubaiFresh Pantry",
+      "industry_sector": "Onshore Grocery E-Commerce",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": true,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "DubaiFresh Pantry operating Onshore Grocery E-Commerce.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "ecom_07",
+    "category": "ecommerce",
+    "input": {
+      "company_name": "TechBazaar GCC",
+      "industry_sector": "Regional Electronics E-Commerce",
+      "revenue_model": "D2C & B2C Online Checkout",
+      "uae_local_trade": false,
+      "visa_quota_needed": 2,
+      "office_preference": "flexi_desk",
+      "capital_aed": 80000,
+      "preferred_bank_tier": "digital",
+      "business_description": "TechBazaar GCC operating Regional Electronics E-Commerce.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DUBAI_COMMERCITY",
+        "DMCC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4791",
+        "7020"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "fintech_01",
+    "category": "fintech",
+    "input": {
+      "company_name": "NoorPay Institutional",
+      "industry_sector": "FinTech & Payments Infrastructure",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "NoorPay Institutional FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "fintech_02",
+    "category": "fintech",
+    "input": {
+      "company_name": "CrescentLedger Wealth",
+      "industry_sector": "FinTech Custody & WealthTech",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "CrescentLedger Wealth FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "fintech_03",
+    "category": "fintech",
+    "input": {
+      "company_name": "DuneRemit Settlement",
+      "industry_sector": "Cross-Border FinTech Rail",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "DuneRemit Settlement FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "fintech_04",
+    "category": "fintech",
+    "input": {
+      "company_name": "SaharaInsurTech Hub",
+      "industry_sector": "DIFC Regulated InsurTech",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "SaharaInsurTech Hub FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "fintech_05",
+    "category": "fintech",
+    "input": {
+      "company_name": "GulfCredit OpenBank",
+      "industry_sector": "DIFC Innovation Testing FinTech",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "GulfCredit OpenBank FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "fintech_06",
+    "category": "fintech",
+    "input": {
+      "company_name": "AtlasTreasury FX",
+      "industry_sector": "Institutional Liquidity FinTech",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "AtlasTreasury FX FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "fintech_07",
+    "category": "fintech",
+    "input": {
+      "company_name": "FinOpsBank Gateway",
+      "industry_sector": "FinTech Banking Gateway SaaS",
+      "revenue_model": "Regulated FinTech Platform Fees",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "serviced_office",
+      "capital_aed": 400000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "FinOpsBank Gateway FinTech platform targeting DIFC supervision.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC",
+        "DIC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Financial"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "trad_01",
+    "category": "trading",
+    "input": {
+      "company_name": "AlMasar Precious Metals",
+      "industry_sector": "Commodities & Metals Trading",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "flexi_desk",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "AlMasar Precious Metals operating Commodities & Metals Trading.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "trad_02",
+    "category": "trading",
+    "input": {
+      "company_name": "GulfAgro Grains DMCC",
+      "industry_sector": "International Agri Trading",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "flexi_desk",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "GulfAgro Grains DMCC operating International Agri Trading.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "trad_03",
+    "category": "trading",
+    "input": {
+      "company_name": "Emirates Artisan Supply",
+      "industry_sector": "Onshore Hospitality Supply Trading",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": true,
+      "visa_quota_needed": 4,
+      "office_preference": "physical_lease",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "Emirates Artisan Supply operating Onshore Hospitality Supply Trading.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "trad_04",
+    "category": "trading",
+    "input": {
+      "company_name": "LevantPolymers Global",
+      "industry_sector": "Petrochemical Bulk Trading",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "flexi_desk",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "LevantPolymers Global operating Petrochemical Bulk Trading.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "trad_05",
+    "category": "trading",
+    "input": {
+      "company_name": "DubaiBuild Materials",
+      "industry_sector": "Onshore Construction Supply",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": true,
+      "visa_quota_needed": 4,
+      "office_preference": "physical_lease",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "DubaiBuild Materials operating Onshore Construction Supply.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      }
+    ]
+  },
+  {
+    "id": "trad_06",
+    "category": "trading",
+    "input": {
+      "company_name": "PearlCoffee Roasters",
+      "industry_sector": "International Commodity Trading",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": false,
+      "visa_quota_needed": 4,
+      "office_preference": "flexi_desk",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "PearlCoffee Roasters operating International Commodity Trading.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "trad_07",
+    "category": "trading",
+    "input": {
+      "company_name": "SolarParts MENA",
+      "industry_sector": "Onshore Renewable Hardware Distribution",
+      "revenue_model": "Wholesale B2B Trading Margins",
+      "uae_local_trade": true,
+      "visa_quota_needed": 4,
+      "office_preference": "physical_lease",
+      "capital_aed": 250000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "SolarParts MENA operating Onshore Renewable Hardware Distribution.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "4610",
+        "Trading"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO",
+        "AML"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "hold_01",
+    "category": "international_holding",
+    "input": {
+      "company_name": "OrientBridge Holdings",
+      "industry_sector": "International Holding SPV",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "OrientBridge Holdings international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DIFC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "hold_02",
+    "category": "international_holding",
+    "input": {
+      "company_name": "CrescentVentures Cap",
+      "industry_sector": "DIFC Regulated Family & Fund Holding",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "CrescentVentures Cap international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC",
+        "IFZA"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "hold_03",
+    "category": "international_holding",
+    "input": {
+      "company_name": "EuroMENA IP HoldCo",
+      "industry_sector": "Cross-Border IP Holding Company",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "EuroMENA IP HoldCo international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DMCC",
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "hold_04",
+    "category": "international_holding",
+    "input": {
+      "company_name": "SaharaEquity Partners",
+      "industry_sector": "Regional Subsidiary Holding",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "SaharaEquity Partners international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DIFC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "hold_05",
+    "category": "international_holding",
+    "input": {
+      "company_name": "NileGroup Assets DMCC",
+      "industry_sector": "Multi-Asset Commercial Holding",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "NileGroup Assets DMCC international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "hold_06",
+    "category": "international_holding",
+    "input": {
+      "company_name": "VanguardPort Holdings",
+      "industry_sector": "Logistics Equity HoldCo",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "VanguardPort Holdings international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DMCC",
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "hold_07",
+    "category": "international_holding",
+    "input": {
+      "company_name": "ApexBio IP Holdings",
+      "industry_sector": "Life Sciences Patent Holding",
+      "revenue_model": "Equity Dividends & IP Royalties",
+      "uae_local_trade": false,
+      "visa_quota_needed": 1,
+      "office_preference": "flexi_desk",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "ApexBio IP Holdings international holding entity in Dubai.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "IFZA",
+        "DIFC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "Holding",
+        "6420"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "br_01",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "NordicSoft Dubai Branch",
+      "industry_sector": "Foreign Software Corp Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": true,
+      "visa_quota_needed": 5,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "NordicSoft Dubai Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "br_02",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "AlpineFin DIFC Branch",
+      "industry_sector": "International Wealth Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "AlpineFin DIFC Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIFC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DIFC",
+        "url": "https://www.difc.ae/",
+        "regulation_title": "DIFC Registrar of Companies & DFSA FinTech/Holding Regime"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "br_03",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "TokyoCloud MEA Branch",
+      "industry_sector": "Enterprise Tech Regional Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "TokyoCloud MEA Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "br_04",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "RhineEng Mainland Branch",
+      "industry_sector": "Onshore Engineering Corp Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": true,
+      "visa_quota_needed": 5,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "RhineEng Mainland Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  },
+  {
+    "id": "br_05",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "GenevaTrade DMCC Branch",
+      "industry_sector": "Commodities Parent Corp Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "GenevaTrade DMCC Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DMCC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "DMCC",
+        "url": "https://www.dmcc.ae/",
+        "regulation_title": "DMCC Free Zone Trading, Commodities & Holding Entity Rules"
+      },
+      {
+        "authority": "UAE Ministry of Economy",
+        "url": "https://www.moec.gov.ae/",
+        "regulation_title": "Cabinet Resolution 109/2023 on Ultimate Beneficial Ownership"
+      }
+    ]
+  },
+  {
+    "id": "br_06",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "ParisRetail Dubai Branch",
+      "industry_sector": "Onshore Luxury Retail Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": true,
+      "visa_quota_needed": 5,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "ParisRetail Dubai Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "Mainland_DET",
+      "authorities": [
+        "DET"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai DET",
+        "url": "https://www.dubaidet.gov.ae/",
+        "regulation_title": "Dubai Mainland Commercial & Professional Licensing Framework"
+      },
+      {
+        "authority": "Invest in Dubai",
+        "url": "https://www.investindubai.gov.ae/",
+        "regulation_title": "Invest in Dubai Unified Activity & Instant Licence Schedule"
+      }
+    ]
+  },
+  {
+    "id": "br_07",
+    "category": "corporate_branch",
+    "input": {
+      "company_name": "BostonAI MENA Branch",
+      "industry_sector": "AI Software Subsidiary Branch",
+      "revenue_model": "Regional Parent Corporate Branch",
+      "uae_local_trade": false,
+      "visa_quota_needed": 3,
+      "office_preference": "serviced_office",
+      "capital_aed": 200000,
+      "preferred_bank_tier": "tier1_uae",
+      "business_description": "BostonAI MENA Branch establishing licensed Dubai corporate branch.",
+      "founders": [
+        {
+          "full_name": "Amira Al Mansoori",
+          "nationality": "UAE",
+          "is_uae_resident": true,
+          "ownership_percentage": 60.0
+        },
+        {
+          "full_name": "David Miller",
+          "nationality": "UK",
+          "is_uae_resident": false,
+          "ownership_percentage": 40.0
+        }
+      ],
+      "is_sample_demo": true
+    },
+    "expected": {
+      "pathway": "FreeZone",
+      "authorities": [
+        "DIC",
+        "DIFC"
+      ],
+      "required_activity_keywords": [
+        "Commercial",
+        "6201",
+        "Branch"
+      ],
+      "required_compliance_checks": [
+        "Corporate Tax",
+        "VAT",
+        "UBO"
+      ]
+    },
+    "supporting_official_sources": [
+      {
+        "authority": "Dubai Internet City (DDA)",
+        "url": "https://dic.ae/",
+        "regulation_title": "Dubai Development Authority Tech & SaaS FZ-LLC Guidelines"
+      },
+      {
+        "authority": "UAE Federal Tax Authority",
+        "url": "https://tax.gov.ae/",
+        "regulation_title": "UAE Corporate Tax (Federal Decree-Law 47/2022) & VAT Threshold Guidance"
+      }
+    ]
+  }
+]

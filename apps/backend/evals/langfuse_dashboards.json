@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "platform": "Dubai BizNavigator",
+  "dashboards": [
+    {
+      "id": "agent_performance",
+      "title": "Agent Performance & Subagent Timing",
+      "metrics": ["avg_agent_duration_ms", "subagent_task_completion"],
+      "group_by": ["agent_name", "environment"]
+    },
+    {
+      "id": "workflow_completion",
+      "title": "Workflow Completion & HITL Gate Funnel",
+      "metrics": ["workflow_started_count", "workflow_completed_count", "workflow_completion_rate", "avg_hitl_wait_seconds"],
+      "group_by": ["phase", "jurisdiction"]
+    },
+    {
+      "id": "cost_analysis",
+      "title": "LLM Token Usage & Package Cost",
+      "metrics": ["llm_tokens_input", "llm_tokens_output", "llm_cost_usd_total"],
+      "target_max_usd_per_package": 2.5
+    },
+    {
+      "id": "latency",
+      "title": "End-to-End & Tool Latency Percentiles",
+      "metrics": ["package_latency_p95_seconds", "avg_tool_duration_ms"],
+      "target_max_p95_seconds": 90.0
+    },
+    {
+      "id": "citation_accuracy",
+      "title": "Regulatory Citation Grounding & Domain Whitelist",
+      "scores": ["citation_validity_rate", "unsupported_citation_rate"],
+      "target_max_unsupported_rate": 0.01
+    },
+    {
+      "id": "guardrail_violations",
+      "title": "NeMo Guardrails Input, Retrieval, Tool & Output Blocks",
+      "metrics": ["guardrail_violation_count"],
+      "group_by": ["rail_name", "enforcement_action"]
+    },
+    {
+      "id": "failed_executions",
+      "title": "Workflow Failures, Timeouts & Circuit Breakers",
+      "metrics": ["workflow_failed_count", "error_rate", "retry_count"],
+      "group_by": ["error_code", "agent_name"]
+    },
+    {
+      "id": "pii_protection_events",
+      "title": "Pre-Ingestion PII Masking & Redaction Events",
+      "metrics": ["pii_redaction_count"],
+      "scores": ["pii_masking_integrity"]
+    }
+  ]
+}

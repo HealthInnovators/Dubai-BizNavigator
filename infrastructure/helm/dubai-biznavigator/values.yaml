@@ -1,0 +1,81 @@
+global:
+  environment: production
+  region: me-central-1
+  imagePullPolicy: IfNotPresent
+
+domain: app.biznavigator.ae
+
+tls:
+  enabled: true
+  secretName: dbn-tls-cert
+  clusterIssuer: letsencrypt-prod
+
+backend:
+  image: ghcr.io/dbn/dbn-backend
+  tag: latest
+  replicas: 2
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 12
+    targetCPUUtilizationPercentage: 65
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+
+frontend:
+  image: ghcr.io/dbn/dbn-frontend
+  tag: latest
+  replicas: 2
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+agentWorker:
+  image: ghcr.io/dbn/dbn-agent-worker
+  tag: latest
+  replicas: 2
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 16
+    targetCPUUtilizationPercentage: 60
+  resources:
+    requests:
+      cpu: 500m
+      memory: 768Mi
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+
+monitorWorker:
+  image: ghcr.io/dbn/dbn-monitor-worker
+  tag: latest
+  schedule: "0 */6 * * *"
+
+langfuse:
+  selfHosted:
+    enabled: true
+    image: langfuse/langfuse:2
+    replicas: 1
+    url: http://dubai-biznavigator-langfuse:3000
+
+secrets:
+  externalSecretStore: uae-kms-secrets-store
+  remoteKey: dbn/production/core-credentials
+
+networkPolicies:
+  enabled: true

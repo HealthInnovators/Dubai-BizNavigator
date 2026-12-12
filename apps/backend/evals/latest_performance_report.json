@@ -1,0 +1,16 @@
+{
+  "concurrency": 8,
+  "initial_recommendation_p95_seconds": 0.0007,
+  "full_package_p95_seconds": 0.4738,
+  "stream_first_event_p95_seconds": 0.0152,
+  "db_query_p95_seconds": 0.148,
+  "api_health_p95_seconds": 0.0177,
+  "rate_limiter_enforced": true,
+  "targets_met": {
+    "initial_recommendation_lte_30s": true,
+    "full_package_lte_90s": true,
+    "streaming_starts_lte_2s": true,
+    "rate_limiting_active": true
+  },
+  "disclaimer": "Measured under controlled local concurrent workloads against test PostgreSQL & mock LLM/external transports; live external LLM/network latency varies with upstream provider response times."
+}

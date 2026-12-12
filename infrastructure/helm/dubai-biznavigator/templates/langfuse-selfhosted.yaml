@@ -1,0 +1,38 @@
+{{- if .Values.langfuse.selfHosted.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dbn.fullname" . }}-langfuse
+spec:
+  replicas: {{ .Values.langfuse.selfHosted.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "dbn.fullname" . }}-langfuse
+  template:
+    metadata:
+      labels:
+        app: {{ include "dbn.fullname" . }}-langfuse
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: langfuse
+          image: {{ .Values.langfuse.selfHosted.image }}
+          ports:
+            - containerPort: 3000
+          env:
+            - name: TELEMETRY_ENABLED
+              value: "false"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dbn.fullname" . }}-langfuse
+spec:
+  selector:
+    app: {{ include "dbn.fullname" . }}-langfuse
+  ports:
+    - port: 3000
+      targetPort: 3000
+{{- end }}
