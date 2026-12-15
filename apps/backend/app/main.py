@@ -72,8 +72,15 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.BACKEND_CORS_ORIGINS,
             allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=[
+                "Accept",
+                "Authorization",
+                "Content-Type",
+                "Last-Event-ID",
+                "X-Trace-ID",
+            ],
+            expose_headers=["Content-Disposition"],
         )
 
     application.middleware("http")(observability_request_middleware)

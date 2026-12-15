@@ -8,12 +8,23 @@ Langfuse SDK v3+/v5+ owns OpenTelemetry export without TracerProvider conflicts.
 from __future__ import annotations
 
 import os
+import re
+from collections.abc import Callable
 from enum import StrEnum
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Any, Literal, Self, cast
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import (
+    Field,
+    ModelWrapValidatorHandler,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+from pydantic_core import InitErrorDetails, PydanticCustomError
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict, SettingsError
 
 
 class Environment(StrEnum):
@@ -25,6 +36,87 @@ class Environment(StrEnum):
     PRODUCTION = "production"
 
 
+_LOCAL_JWT_KEY = "change-me-in-env-use-32-plus-char-random-secret"
+
+
+class ConfigurationValidationError(ValidationError):
+    """Input-free application diagnostics; raw Pydantic errors are not safe to export."""
+
+
+def _safe_validation_error(exc: ValidationError) -> ValidationError:
+    # Never copy input, ctx, URLs, or arbitrary validator messages into diagnostics.
+    reasons = {
+        "value_error": "Invalid configuration value",
+        "string_type": "Expected a string",
+        "int_parsing": "Expected an integer",
+        "enum": "Expected a supported environment",
+        "bool_parsing": "Expected a boolean",
+        "list_type": "Expected a list",
+        "greater_than_equal": "Value is below the configured minimum",
+        "greater_than": "Value must exceed the configured minimum",
+        "less_than_equal": "Value exceeds the configured maximum",
+        "literal_error": "Expected one of the supported configuration choices",
+        "default_factory_not_called": "Default unavailable because another field is invalid",
+    }
+    errors: list[InitErrorDetails] = []
+    for error in exc.errors(include_input=False, include_context=False, include_url=False):
+        code = error["type"]
+        message = reasons.get(code, "Invalid configuration value")
+        if code in {"configuration", "cors_origin", "cors_json"}:
+            message = error["msg"]  # These messages are application-owned constants.
+        loc = tuple(
+            part if isinstance(part, int) or part in Settings.model_fields else "configuration"
+            for part in error["loc"]
+        )
+        errors.append(
+            {"type": PydanticCustomError("configuration", message), "loc": loc, "input": None}
+        )
+    return ConfigurationValidationError.from_exception_data("Settings", errors)
+
+
+def _configuration_error(field: str, message: str) -> ValidationError:
+    # Model validators otherwise attach the entire settings input to errors()/json().
+    return ConfigurationValidationError.from_exception_data(
+        "Settings",
+        [{"type": PydanticCustomError("configuration", message), "loc": (field,), "input": None}],
+    )
+
+
+def _valid_database_url(value: str) -> bool:
+    from psycopg import ProgrammingError
+    from psycopg.conninfo import conninfo_to_dict
+    from sqlalchemy.dialects.postgresql.psycopg import PGDialect_psycopg
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.engine.interfaces import Dialect
+    from sqlalchemy.exc import ArgumentError
+
+    if (
+        not value.startswith("postgresql+psycopg://")
+        or any(c.isspace() for c in value)
+        or "#" in value
+    ):
+        return False
+    try:
+        url = make_url(value)
+        # This driver lacks annotations; use SQLAlchemy's typed dialect interface.
+        dialect = cast(Callable[[], Dialect], PGDialect_psycopg)()
+        dialect.create_connect_args(url)
+        params = conninfo_to_dict(value.replace("postgresql+psycopg://", "postgresql://", 1))
+        if not url.host or not url.database or url.port == 0:
+            return False
+        port = params.get("port")
+        if port is not None and not 1 <= int(port) <= 65535:
+            return False
+    except (ValueError, ArgumentError, ProgrammingError):
+        return False
+    # An omitted password can be supplied by libpq (e.g. via a password file).
+    return bool(
+        params.get("user")
+        and params.get("dbname")
+        and params.get("password") not in {"postgres", "dbn_app_dev_secret"}
+    )
+
+
 class Settings(BaseSettings):
     """Application settings loaded from environment variables and `.env`."""
 
@@ -33,7 +125,32 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
+        hide_input_in_errors=True,
     )
+
+    def __init__(self, **values: Any) -> None:
+        failure = None
+        try:
+            super().__init__(**values)
+        except ValidationError as exc:
+            failure = _safe_validation_error(exc)
+        except (SettingsError, UnicodeError):
+            failure = _configuration_error(
+                "settings_source", "Unable to parse configuration source"
+            )
+        # Raise outside the except block: no retained raw exception context or cause.
+        if failure is not None:
+            raise failure
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _safe_validation(cls, value: Any, handler: ModelWrapValidatorHandler[Self]) -> Self:
+        failure = None
+        try:
+            return handler(value)
+        except ValidationError as exc:
+            failure = _safe_validation_error(exc)
+        raise failure
 
     # Application & Server
     PROJECT_NAME: str = "Dubai BizNavigator"
@@ -46,17 +163,19 @@ class Settings(BaseSettings):
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     LOG_JSON: bool = True
 
-    BACKEND_CORS_ORIGINS: list[str] = Field(
-        default=[
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-        ]
+    BACKEND_CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda data: (
+            []
+            if data.get("ENVIRONMENT") in {Environment.STAGING, Environment.PRODUCTION}
+            else [
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+            ]
+        )
     )
 
     # Security & JWT Auth
-    JWT_SECRET_KEY: SecretStr = Field(
-        default=SecretStr("change-me-in-env-use-32-plus-char-random-secret")
-    )
+    JWT_SECRET_KEY: SecretStr = Field(default=SecretStr(_LOCAL_JWT_KEY))
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1, le=1440)
     REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=7, ge=1, le=90)
@@ -167,9 +286,64 @@ class Settings(BaseSettings):
                 import json
 
                 parsed = json.loads(raw)
-                return [str(item).strip() for item in parsed if str(item).strip()]
+                if not isinstance(parsed, list) or not all(
+                    isinstance(item, str) for item in parsed
+                ):
+                    raise PydanticCustomError("cors_json", "Expected a list of origins")
+                return [item.strip() for item in parsed]
             return [item.strip() for item in raw.split(",") if item.strip()]
         return value
+
+    @field_validator("BACKEND_CORS_ORIGINS")
+    @classmethod
+    def _validate_origins(cls, origins: list[str]) -> list[str]:
+        for origin in origins:
+            if not re.fullmatch(
+                r"https?://(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]+)?", origin
+            ):
+                raise PydanticCustomError(
+                    "cors_origin", "Expected an explicit HTTP(S) origin with optional port"
+                )
+            try:
+                port = urlsplit(origin).port
+            except ValueError:
+                raise PydanticCustomError("cors_origin", "Invalid origin host or port") from None
+            if port == 0:
+                raise PydanticCustomError("cors_origin", "Invalid origin port")
+        return origins
+
+    @model_validator(mode="after")
+    def _validate_deployment_credentials(self) -> Self:
+        if self.ENVIRONMENT not in {Environment.STAGING, Environment.PRODUCTION}:
+            return self
+        minimum_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}.get(self.JWT_ALGORITHM)
+        if minimum_bytes is None:
+            raise _configuration_error("JWT_ALGORITHM", "Configure a supported HMAC algorithm")
+        key = self.JWT_SECRET_KEY.get_secret_value().strip()
+        if (
+            key in {_LOCAL_JWT_KEY, "replace-with-32-char-random-secret"}
+            or len(key.encode()) < minimum_bytes
+        ):
+            raise _configuration_error(
+                "JWT_SECRET_KEY", "Supply a deployment signing key of sufficient length"
+            )
+        from jwt import InvalidKeyError, get_algorithm_by_name
+
+        try:
+            # Use the exact untrimmed value passed to the application's signer.
+            get_algorithm_by_name(self.JWT_ALGORITHM).prepare_key(
+                self.JWT_SECRET_KEY.get_secret_value()
+            )
+        except InvalidKeyError:
+            raise _configuration_error(
+                "JWT_SECRET_KEY", "Supply a signing key compatible with the HMAC algorithm"
+            ) from None
+        for field in ("DATABASE_URL", "MIGRATION_DATABASE_URL"):
+            if not _valid_database_url(getattr(self, field)):
+                raise _configuration_error(
+                    field, "Supply a valid psycopg URL with deployment credentials"
+                )
+        return self
 
     def model_post_init(self, __context: object) -> None:
         """Enforce non-negotiable telemetry flags and safe environment defaults."""
