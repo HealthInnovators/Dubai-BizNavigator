@@ -1,0 +1,5 @@
+# Step 03 · Persistent Python verified
+
+Resumed on dev at 614d27a with only the two expected progress reports untracked. The initial 866 MiB pause was superseded by the approved low-memory strategy. Host counters showed 881 MiB available RAM, 18,159,718,400 bytes committed against a limit of 20,861,952,000 (2.52 GiB headroom). CIM reported 2,649,384 KiB free virtual memory. Pagefile allocation was 11,920 MiB, usage 2,091 MiB, peak 2,758 MiB. The pagefile settings query returned no explicit settings. C: had 24.0 GiB free.
+
+Host uv 0.9.18 initially found no managed interpreter. With each UV_CONCURRENT_DOWNLOADS, UV_CONCURRENT_BUILDS and UV_CONCURRENT_INSTALLS set to 1 for the process, `uv python install 3.12 --no-bin --no-registry` exited 0 in 15.16 s. No global launcher or registry changes requested. Verified that `uv python find --managed-python --offline 3.12` selected a path inside `uv python dir` under the user's Roaming profile. Direct execution verified CPython 3.12.12 x64, OpenSSL 3.5.4, SQLite 3.50.4 and venv.EnvBuilder. The launcher still runs 3.13.1 and 3.9.13.
