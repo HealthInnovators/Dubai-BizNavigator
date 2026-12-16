@@ -7,7 +7,7 @@ from typing import Any
 
 from app.agents.contracts import HITLDecisionPayload
 from app.agents.vfs import extract_plain_vfs_snapshot
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import AuthorizationError, NotFoundError
 from app.schemas.common import (
     StreamEventSchema,
     WorkflowJobCreateRequest,
@@ -35,42 +35,114 @@ class ExecutionService:
         tenant_id: str,
         request: WorkflowJobCreateRequest,
         user_id: str | None = None,
+        user_role: str = "",
     ) -> WorkflowJobResponse:
         """Submit an asynchronous background workflow job."""
         payload = dict(request.input_payload)
-        if user_id and "user_id" not in payload:
+        if user_id:
             payload["user_id"] = user_id
         state = await self._engine.submit_job(
             tenant_id=tenant_id,
             session_id=request.session_id,
             workflow_type=request.workflow_type,
             input_payload=payload,
+            user_role=user_role,
         )
         return self._to_response(state)
 
-    async def get_workflow_status(self, *, tenant_id: str, job_id: str) -> WorkflowJobResponse:
+    async def _authorize(
+        self,
+        tenant_id: str,
+        job_id: str,
+        user_id: str | None,
+        user_role: str,
+        *,
+        write: bool = False,
+    ) -> None:
+        if self._engine.repository is not None:
+            if not user_id or not user_role:
+                raise AuthorizationError("Authenticated workflow actor required.")
+            await self._engine.repository.authorize(
+                tenant_id, job_id, user_id, user_role, write=write
+            )
+
+    async def get_workflow_status(
+        self, *, tenant_id: str, job_id: str, user_id: str | None = None, user_role: str = ""
+    ) -> WorkflowJobResponse:
         """Fetch status of a tenant-scoped workflow job."""
-        state = self._engine.get_job(tenant_id=tenant_id, job_id=job_id)
+        await self._authorize(tenant_id, job_id, user_id, user_role)
+        state = await self._engine.fetch_job(tenant_id=tenant_id, job_id=job_id)
         if state is None:
             raise NotFoundError(f"Workflow job '{job_id}' was not found for tenant.")
         return self._to_response(state)
 
-    async def list_workflow_jobs(self, *, tenant_id: str) -> list[WorkflowJobResponse]:
+    async def list_workflow_jobs(
+        self, *, tenant_id: str, user_id: str | None = None, user_role: str = ""
+    ) -> list[WorkflowJobResponse]:
         """List workflow jobs scoped strictly to `tenant_id`."""
-        return [self._to_response(s) for s in self._engine.list_jobs(tenant_id=tenant_id)]
+        result = []
+        for state in await self._engine.fetch_jobs(tenant_id=tenant_id):
+            try:
+                await self._authorize(tenant_id, state.job_id, user_id, user_role)
+            except AuthorizationError:
+                continue
+            result.append(self._to_response(state))
+        return result
+
+    async def validate_event_cursor(
+        self, *, tenant_id: str, job_id: str, cursor: str | None
+    ) -> None:
+        if self._engine.repository is not None:
+            await self._engine.repository.page(tenant_id, job_id, cursor, limit=1)
 
     async def stream_workflow_events(
-        self, *, tenant_id: str, job_id: str
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        user_id: str | None = None,
+        user_role: str = "",
+        after_event_id: str | None = None,
     ) -> AsyncGenerator[StreamEventSchema, None]:
         """Stream real-time SSE events for a tenant-owned workflow job."""
-        state = self._engine.get_job(tenant_id=tenant_id, job_id=job_id)
+        await self._authorize(tenant_id, job_id, user_id, user_role)
+        state = await self._engine.fetch_job(tenant_id=tenant_id, job_id=job_id)
         if state is None:
             raise NotFoundError(f"Workflow job '{job_id}' was not found for tenant.")
-        async for event in self._event_bus.subscribe(job_id, replay_existing=True):
+        async for event in self._event_bus.subscribe(
+            job_id,
+            replay_existing=True,
+            tenant_id=tenant_id,
+            after_event_id=after_event_id,
+        ):
             yield event
 
-    async def get_setup_state(self, *, tenant_id: str, session_id: str) -> dict[str, Any]:
+    async def _authorize_session(
+        self,
+        tenant_id: str,
+        session_id: str,
+        user_id: str | None,
+        user_role: str,
+        *,
+        write: bool = False,
+    ) -> str | None:
+        if self._engine.repository is not None:
+            row = await self._engine.repository.for_session(tenant_id, session_id)
+            await self._authorize(
+                tenant_id, str(row.public_job_id), user_id, user_role, write=write
+            )
+            return str(row.public_job_id)
+        return None
+
+    async def get_setup_state(
+        self, *, tenant_id: str, session_id: str, user_id: str | None = None, user_role: str = ""
+    ) -> dict[str, Any]:
         """Fetch persisted multi-agent state & VFS artifacts scoped strictly to tenant."""
+        await self._authorize_session(tenant_id, session_id, user_id, user_role)
+        if self._engine.repository is not None and not self._engine._durable_checkpointer_ready:
+            from app.core.exceptions import ExternalServiceError
+
+            raise ExternalServiceError("Durable checkpointer is unavailable.")
         raw = await self._engine.orchestrator.get_state(
             tenant_id=tenant_id,
             session_id=session_id,
@@ -78,6 +150,10 @@ class ExecutionService:
         if not raw:
             raise NotFoundError(f"Setup session '{session_id}' not found for tenant.")
         files = extract_plain_vfs_snapshot(dict(raw.get("files") or {}))
+        reference = await self._engine.orchestrator.recovery_reference(
+            tenant_id=tenant_id,
+            session_id=session_id,
+        )
         return {
             "tenant_id": raw.get("tenant_id"),
             "workflow_id": raw.get("workflow_id"),
@@ -92,6 +168,7 @@ class ExecutionService:
             "artifact_manifest": raw.get("artifact_manifest", []),
             "vfs_files": files,
             "error": raw.get("error"),
+            "pending_gate": reference.get("gate"),
         }
 
     async def approve_hitl_gate(
@@ -100,8 +177,21 @@ class ExecutionService:
         tenant_id: str,
         session_id: str,
         decision: HITLDecisionPayload,
+        user_id: str | None = None,
+        user_role: str = "",
     ) -> dict[str, Any]:
         """Resume a paused HITL Gate 1 or Gate 2 workflow checkpoint and return events + state."""
+        await self._authorize_session(tenant_id, session_id, user_id, user_role, write=True)
+        if self._engine.repository is not None:
+            events = await self._engine.resume_durable(
+                tenant_id=tenant_id,
+                session_id=session_id,
+                decision=decision,
+            )
+            updated = await self.get_setup_state(
+                tenant_id=tenant_id, session_id=session_id, user_id=user_id, user_role=user_role
+            )
+            return {"events": events, "state": updated}
         existing = await self._engine.orchestrator.get_state(
             tenant_id=tenant_id,
             session_id=session_id,
@@ -109,7 +199,7 @@ class ExecutionService:
         if not existing:
             raise NotFoundError(f"Setup session '{session_id}' not found for tenant.")
 
-        events: list[dict[str, Any]] = []
+        events = []
         async for evt in self._engine.orchestrator.resume_hitl(
             tenant_id=tenant_id,
             session_id=session_id,
@@ -119,8 +209,20 @@ class ExecutionService:
         updated = await self.get_setup_state(tenant_id=tenant_id, session_id=session_id)
         return {"events": events, "state": updated}
 
-    async def cancel_setup_workflow(self, *, tenant_id: str, session_id: str) -> dict[str, Any]:
+    async def cancel_setup_workflow(
+        self, *, tenant_id: str, session_id: str, user_id: str | None = None, user_role: str = ""
+    ) -> dict[str, Any]:
         """Cancel a tenant-scoped multi-agent setup workflow cleanly."""
+        job_id = await self._authorize_session(
+            tenant_id, session_id, user_id, user_role, write=True
+        )
+        if self._engine.repository is not None and job_id is not None:
+            row = await self._engine.repository.cancel(tenant_id, job_id)
+            return {
+                "session_id": session_id,
+                "status": row.status,
+                "cancel_requested": row.cancel_requested,
+            }
         res = await self._engine.orchestrator.cancel_workflow(
             tenant_id=tenant_id,
             session_id=session_id,

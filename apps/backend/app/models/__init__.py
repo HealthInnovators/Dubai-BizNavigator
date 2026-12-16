@@ -66,7 +66,7 @@ from app.models.memory import (
     MemoryRecordModel,
     OrganizationMemoryPolicy,
 )
-from app.models.workflow_job import WorkflowJobModel
+from app.models.workflow_job import WorkflowJobEvent, WorkflowJobModel
 from app.models.workspace import (
     BusinessActivity,
     Founder,
@@ -134,6 +134,7 @@ __all__ = [
     "UserSession",
     "WorkflowCheckpoint",
     "WorkflowJobModel",
+    "WorkflowJobEvent",
     "Workspace",
     "WorkspaceShare",
 ]

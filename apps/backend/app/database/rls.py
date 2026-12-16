@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-# Canonical registry of ALL tenant-scoped tables enforcing PostgreSQL RLS.
+# Legacy migration registry; kept stable because the initial migration imports it.
 # Every table listed here has a non-null `tenant_id UUID` column.
 TENANT_SCOPED_TABLES: tuple[str, ...] = (
     # Identity & Tenancy
@@ -61,6 +61,9 @@ IMMUTABLE_AUDIT_TABLES: tuple[str, ...] = (
     "audit_logs",
     "memory_audit_logs",
 )
+
+# Later migrations must enable RLS explicitly after creating these tables.
+WORKFLOW_PERSISTENCE_TABLES: tuple[str, ...] = ("workflow_job_events",)
 
 
 def build_rls_enable_statements(table_name: str) -> list[str]:

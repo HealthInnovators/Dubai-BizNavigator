@@ -50,6 +50,7 @@ async def create_workflow_job(
     return await service.enqueue_workflow(
         tenant_id=str(auth.tenant_id),
         user_id=str(auth.user_id),
+        user_role=str(auth.role),
         request=payload,
     )
 
@@ -63,7 +64,9 @@ async def list_workflow_jobs(
     service: ExecutionService = Depends(get_execution_service),
 ) -> list[WorkflowJobResponse]:
     """List recent agent workflow jobs belonging to the authenticated tenant."""
-    return await service.list_workflow_jobs(tenant_id=str(auth.tenant_id))
+    return await service.list_workflow_jobs(
+        tenant_id=str(auth.tenant_id), user_id=str(auth.user_id), user_role=str(auth.role)
+    )
 
 
 @router.get(
@@ -76,7 +79,12 @@ async def get_workflow_job(
     service: ExecutionService = Depends(get_execution_service),
 ) -> WorkflowJobResponse:
     """Inspect status of a tenant-owned background workflow job."""
-    return await service.get_workflow_status(tenant_id=str(auth.tenant_id), job_id=job_id)
+    return await service.get_workflow_status(
+        tenant_id=str(auth.tenant_id),
+        job_id=job_id,
+        user_id=str(auth.user_id),
+        user_role=str(auth.role),
+    )
 
 
 @router.get("/sessions/{session_id}/state")
@@ -86,7 +94,12 @@ async def get_setup_workflow_state(
     service: ExecutionService = Depends(get_execution_service),
 ) -> dict[str, Any]:
     """Inspect durable LangGraph workflow state and `/workspace/*` artifacts for tenant."""
-    return await service.get_setup_state(tenant_id=str(auth.tenant_id), session_id=session_id)
+    return await service.get_setup_state(
+        tenant_id=str(auth.tenant_id),
+        session_id=session_id,
+        user_id=str(auth.user_id),
+        user_role=str(auth.role),
+    )
 
 
 @router.post("/sessions/{session_id}/approve")
@@ -101,6 +114,8 @@ async def approve_hitl_checkpoint(
         tenant_id=str(auth.tenant_id),
         session_id=session_id,
         decision=payload,
+        user_id=str(auth.user_id),
+        user_role=str(auth.role),
     )
 
 
@@ -114,6 +129,8 @@ async def cancel_setup_workflow(
     return await service.cancel_setup_workflow(
         tenant_id=str(auth.tenant_id),
         session_id=session_id,
+        user_id=str(auth.user_id),
+        user_role=str(auth.role),
     )
 
 

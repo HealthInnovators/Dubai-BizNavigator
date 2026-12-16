@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             container.execution_engine.set_checkpointer(saver)
             logger.info("postgres_checkpointer_ready")
         except Exception as exc:
-            logger.warning("postgres_checkpointer_init_failed", error=str(exc))
+            logger.warning("postgres_checkpointer_init_failed", error=type(exc).__name__)
 
     logger.info(
         "application_startup",

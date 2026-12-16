@@ -374,11 +374,13 @@ class DubaiBizNavigatorOrchestrator:
             except Exception as exc:
                 self._observability.metrics.record_workflow_outcome(completed=False, failed=True)
                 logger.error(
-                    "orchestrator_workflow_failed", workflow_id=workflow_id, error=str(exc)
+                    "orchestrator_workflow_failed",
+                    workflow_id=workflow_id,
+                    error=type(exc).__name__,
                 )
                 err = AgentErrorEnvelope(
                     code="WORKFLOW_EXECUTION_ERROR",
-                    message=str(exc),
+                    message="Workflow execution failed; checkpoint retained for review.",
                     agent_name=AgentName.ROOT_ORCHESTRATOR.value,
                     phase=WorkflowPhase.FAILED.value,
                 )
@@ -490,6 +492,20 @@ class DubaiBizNavigatorOrchestrator:
         if values and values.get("tenant_id") != tenant_id:
             return {}
         return values
+
+    async def recovery_reference(self, *, tenant_id: str, session_id: str) -> dict[str, Any]:
+        """Read checkpoint identity and pending gate, never duplicate complete graph state."""
+        snapshot = await self._workflow_graph.aget_state(
+            self._build_run_config(tenant_id=tenant_id, session_id=session_id)
+        )
+        if not snapshot or not snapshot.values or snapshot.values.get("tenant_id") != tenant_id:
+            return {}
+        interrupts = snapshot.interrupts
+        gate = interrupts[0].value if len(interrupts) == 1 else None
+        return {
+            "checkpoint_id": snapshot.config.get("configurable", {}).get("checkpoint_id"),
+            "gate": gate if isinstance(gate, dict) else None,
+        }
 
     async def cancel_workflow(self, *, tenant_id: str, session_id: str) -> dict[str, Any]:
         """Mark checkpointed workflow state cancelled safely without losing audit history."""

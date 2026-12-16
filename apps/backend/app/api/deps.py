@@ -24,6 +24,7 @@ from app.integrations.storage import S3ObjectStorageService
 from app.memory.mem0_service import Mem0MemoryService
 from app.observability.langfuse_client import LangfuseObservabilityService
 from app.repositories.identity_repo import IdentityRepository
+from app.repositories.workflow_repo import WorkflowRepository
 from app.services.execution_service import ExecutionService
 from app.workflows.checkpointer import (
     AuthorizedCheckpointerService,
@@ -85,7 +86,10 @@ def build_container(
         email_delivery=email_delivery,
     )
     oidc_verifier = ConfiguredOIDCVerifier(settings)
-    event_bus = WorkflowEventBus()
+    # Database persistence is mandatory for application-composed workflow APIs,
+    # including development. Direct test engines may explicitly use the local bus.
+    workflow_repository = WorkflowRepository(database)
+    event_bus = WorkflowEventBus(repository=workflow_repository)
     execution_engine = AgentExecutionEngine(
         settings=settings,
         event_bus=event_bus,
@@ -93,6 +97,7 @@ def build_container(
         memory_service=memory_service,
         guardrails=guardrails,
         checkpointer=checkpointer,
+        repository=workflow_repository,
     )
     execution_service = ExecutionService(
         engine=execution_engine,

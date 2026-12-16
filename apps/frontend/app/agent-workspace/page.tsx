@@ -309,13 +309,17 @@ export default function AgentWorkspacePage() {
 
   async function handleHitlDecision(decision: "approve" | "reject" | "request_changes") {
     if (!activeJob?.session_id) return;
+    const pendingGate = sessionState?.pending_gate;
+    if (!pendingGate?.gate_id) {
+      setErrorMsg("Refresh the session to load its current approval gate.");
+      return;
+    }
     if (decision === "approve" && !hitlConfirmed) {
       setErrorMsg("Please tick the explicit confirmation checkbox before approving.");
       return;
     }
     setErrorMsg(null);
     setIsSendingDecision(true);
-    const isGate2 = sessionState?.phase === "HITL_GATE_2";
     const trimmedAuthority = overrideJurisdiction.trim();
     const mappedPathway = trimmedAuthority
       ? trimmedAuthority.toUpperCase().includes("DET") ||
@@ -325,8 +329,8 @@ export default function AgentWorkspacePage() {
       : undefined;
     try {
       await submitWorkflowHitlDecision(activeJob.session_id, {
-        gate_id: isGate2 ? "gate_2_submission_signoff" : "gate_1_jurisdiction_lock",
-        gate_type: isGate2 ? "submission_signoff" : "jurisdiction_lock",
+        gate_id: pendingGate.gate_id,
+        gate_type: pendingGate.gate_type,
         decision: decision === "request_changes" ? "request_edits" : decision,
         authorized_by_user: decision === "approve",
         selected_pathway: mappedPathway,

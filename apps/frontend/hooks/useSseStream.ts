@@ -21,6 +21,9 @@ export function useSseStream(): UseSseStreamReturn {
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const streamJobRef = useRef<string | null>(null);
+  const cursorRef = useRef<string | null>(null);
+  const receivedRef = useRef<Set<string>>(new Set());
 
   const stopStream = useCallback(() => {
     abortRef.current?.abort();
@@ -31,7 +34,12 @@ export function useSseStream(): UseSseStreamReturn {
   const startStream = useCallback(
     async (jobId: string) => {
       stopStream();
-      setEvents([]);
+      if (streamJobRef.current !== jobId) {
+        streamJobRef.current = jobId;
+        cursorRef.current = null;
+        receivedRef.current.clear();
+        setEvents([]);
+      }
       setError(null);
       setIsStreaming(true);
 
@@ -45,6 +53,7 @@ export function useSseStream(): UseSseStreamReturn {
             method: "POST",
             headers: {
               Accept: "text/event-stream",
+              ...(cursorRef.current ? { "Last-Event-ID": cursorRef.current } : {}),
             },
             signal: controller.signal,
           }
@@ -75,17 +84,20 @@ export function useSseStream(): UseSseStreamReturn {
             if (dataLines.length === 0) continue;
 
             const parsed = StreamEventSchema.safeParse(JSON.parse(dataLines.join("")));
-            if (parsed.success) {
+            if (parsed.success && !receivedRef.current.has(parsed.data.event_id)) {
+              if (abortRef.current !== controller) return;
+              receivedRef.current.add(parsed.data.event_id);
+              cursorRef.current = parsed.data.event_id;
               setEvents((prev) => [...prev, parsed.data]);
             }
           }
         }
       } catch (err) {
-        if (err instanceof Error && err.name !== "AbortError") {
+        if (abortRef.current === controller && err instanceof Error && err.name !== "AbortError") {
           setError(err.message);
         }
       } finally {
-        setIsStreaming(false);
+        if (abortRef.current === controller) setIsStreaming(false);
       }
     },
     [stopStream]

@@ -526,6 +526,10 @@ export interface WorkflowSessionState {
   session_id: string;
   tenant_id: string;
   workflow_id?: string | null;
+  pending_gate?: {
+    gate_id: string;
+    gate_type: "jurisdiction_lock" | "submission_signoff";
+  } | null;
   phase?: string | null;
   step_count?: number;
   licensing_recommendation?: Record<string, unknown> | null;

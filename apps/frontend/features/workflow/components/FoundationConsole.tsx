@@ -6,10 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSseStream } from "@/hooks/useSseStream";
+import { useActiveWorkspace } from "@/hooks/useActiveWorkspace";
 import { enqueueWorkflowJob, fetchBackendHealth } from "@/services/apiClient";
 import type { HealthResponse, WorkflowJobResponse } from "@/types/workflow";
 
 export function FoundationConsole() {
+  const { activeWorkspace } = useActiveWorkspace();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [activeJob, setActiveJob] = useState<WorkflowJobResponse | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -31,11 +33,15 @@ export function FoundationConsole() {
   }
 
   async function handleRunFoundationJob() {
+    if (!activeWorkspace) {
+      setStatusError("Select an authorized workspace before starting a workflow.");
+      return;
+    }
     setStatusError(null);
     setIsLoading(true);
     try {
       const sessionId = `sess_${Date.now()}`;
-      const job = await enqueueWorkflowJob(sessionId);
+      const job = await enqueueWorkflowJob(sessionId, activeWorkspace.id);
       setActiveJob(job);
       await startStream(job.job_id);
     } catch (err) {

@@ -18,13 +18,16 @@ export async function fetchBackendHealth(): Promise<HealthResponse> {
   return HealthResponseSchema.parse(await response.json());
 }
 
-export async function enqueueWorkflowJob(sessionId: string): Promise<WorkflowJobResponse> {
+export async function enqueueWorkflowJob(
+  sessionId: string,
+  workspaceId: string
+): Promise<WorkflowJobResponse> {
   const response = await authenticatedFetch("/api/v1/workflows/jobs", {
     method: "POST",
     body: JSON.stringify({
       session_id: sessionId,
       workflow_type: "foundation_diagnostic",
-      input_payload: {},
+      input_payload: { workspace_id: workspaceId },
     }),
   });
   if (!response.ok) {
