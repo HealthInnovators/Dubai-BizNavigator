@@ -460,7 +460,7 @@ class DubaiBizNavigatorOrchestrator:
             audit_score = (final_state.get("audit_report") or {}).get("quality_score")
             if audit_score is not None:
                 self._observability.record_score(
-                    trace_id=str(final_state.get("workflow_id", thread_key)),
+                    trace_id=self._observability.workflow_trace_id(tenant_id, session_id),
                     name="audit_quality_score",
                     value=float(audit_score) / 100.0,
                     comment="Automated ComplianceAuditor quality evaluation score.",

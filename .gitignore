@@ -23,6 +23,8 @@ venv/
 .coverage.*
 coverage.xml
 htmlcov/
+apps/backend/.mem0/
+apps/backend/.mem0_history.db
 
 # Node / Next.js Frontend
 apps/frontend/node_modules/

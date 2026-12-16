@@ -23,7 +23,9 @@ from app.core.config import Environment, Settings
 from app.core.logging import get_logger
 from app.guardrails import NemoGuardrailsAdapter
 from app.observability.langfuse_client import LangfuseObservabilityService
+from evals.dataset import DatasetValidationError, load_dataset
 from evals.evaluators import CaseEvaluationResult, evaluate_workflow_case
+from evals.offline import OfflineEvaluationError, isolated_settings, offline_evaluation
 
 logger = get_logger("biznavigator.evals.runner")
 
@@ -40,7 +42,7 @@ PRD_QUALITY_GATES: dict[str, float] = {
 DEFAULT_DATASET_PATH = Path(__file__).resolve().parent / "dataset_dubai_setup.json"
 
 
-async def run_evaluation_suite(
+async def _run_evaluation_suite(
     *,
     dataset_path: Path = DEFAULT_DATASET_PATH,
     sync_langfuse: bool = False,
@@ -48,13 +50,27 @@ async def run_evaluation_suite(
     settings: Settings | None = None,
 ) -> dict[str, Any]:
     """Execute curated dataset cases via `DubaiBizNavigatorOrchestrator` & check quality gates."""
-    cases = json.loads(await asyncio.to_thread(dataset_path.read_text, encoding="utf-8"))
+    cases = load_dataset(dataset_path)
     cfg = settings or Settings(
         ENVIRONMENT=Environment.TESTING,
         LANGFUSE_ENABLED=not dry_run,
         LOG_JSON=False,
     )
     obs = LangfuseObservabilityService(settings=cfg)
+    try:
+        return await _evaluate_cases(cases, cfg, obs, sync_langfuse=sync_langfuse, dry_run=dry_run)
+    finally:
+        await obs.shutdown()
+
+
+async def _evaluate_cases(
+    cases: list[dict[str, Any]],
+    cfg: Settings,
+    obs: LangfuseObservabilityService,
+    *,
+    sync_langfuse: bool,
+    dry_run: bool,
+) -> dict[str, Any]:
     guardrails = NemoGuardrailsAdapter(settings=cfg, metrics=obs.metrics)
     orchestrator = DubaiBizNavigatorOrchestrator(
         settings=cfg,
@@ -67,7 +83,7 @@ async def run_evaluation_suite(
         try:
             obs.client.create_dataset(name=dataset_name)
         except Exception as exc:
-            logger.warning("langfuse_dataset_create_skipped", error=str(exc))
+            logger.warning("langfuse_dataset_create_skipped", error=type(exc).__name__)
         for item in cases:
             try:
                 obs.client.create_dataset_item(
@@ -77,7 +93,7 @@ async def run_evaluation_suite(
                     metadata={"case_id": item["id"], "category": item["category"]},
                 )
             except Exception as exc:
-                logger.warning("langfuse_dataset_item_sync_failed", error=str(exc))
+                logger.warning("langfuse_dataset_item_sync_failed", error=type(exc).__name__)
                 break
 
     results: list[CaseEvaluationResult] = []
@@ -134,10 +150,11 @@ async def run_evaluation_suite(
             expected=dict(item["expected"]),
             latency_seconds=elapsed,
             estimated_cost_usd=0.0,
+            allow_sample_citations=dry_run,
         )
         results.append(scorecard)
 
-        wf_id = str(final_state.get("workflow_id", session_id))
+        wf_id = obs.workflow_trace_id(tenant_id, session_id)
         for metric_name, metric_val in (
             ("licensing_accuracy", scorecard.licensing_accuracy),
             ("form_prefill_completeness", scorecard.form_prefill_completeness),
@@ -146,9 +163,7 @@ async def run_evaluation_suite(
         ):
             obs.record_score(trace_id=wf_id, name=metric_name, value=metric_val)
 
-    await obs.flush()
-
-    n = max(1, len(results))
+    n = len(results)
     avg_licensing = sum(r.licensing_accuracy for r in results) / n
     avg_prefill = sum(r.form_prefill_completeness for r in results) / n
     avg_completion = sum(r.task_completed for r in results) / n
@@ -171,13 +186,21 @@ async def run_evaluation_suite(
         < PRD_QUALITY_GATES["unsupported_citation_rate_max"],
         "full_package_latency_p95": p95_latency
         <= PRD_QUALITY_GATES["full_package_latency_p95_seconds_max"],
-        "llm_cost_per_package": avg_cost < PRD_QUALITY_GATES["llm_cost_per_package_usd_max"],
+        "llm_cost_per_package": dry_run
+        and avg_cost < PRD_QUALITY_GATES["llm_cost_per_package_usd_max"],
+        "complete_results": len(results) == len(cases)
+        and all(r.schema_validity == 1.0 for r in results),
         "pii_masking_integrity": avg_pii >= PRD_QUALITY_GATES["pii_masking_integrity_min"],
     }
 
     return {
         "evaluation_version": "v2.0-56-scenarios",
         "dataset_size": len(results),
+        "execution_mode": "deterministic_sample_workflow" if dry_run else "application_workflow",
+        "quality_gate_scope": "offline_sample_artifacts" if dry_run else "workflow_artifacts",
+        "live_model_quality_verified": False,
+        "langfuse_delivery_verified": False,
+        "cost_measurement": "simulated_zero" if dry_run else "unavailable",
         "metrics": {
             "avg_licensing_accuracy": round(avg_licensing, 4),
             "avg_citation_grounding_rate": round(avg_citation, 4),
@@ -187,7 +210,7 @@ async def run_evaluation_suite(
             "avg_subagent_task_completion": round(avg_completion, 4),
             "avg_unsupported_citation_rate": round(avg_unsupported, 4),
             "p95_latency_seconds": round(p95_latency, 4),
-            "avg_estimated_cost_usd": round(avg_cost, 4),
+            "avg_estimated_cost_usd": round(avg_cost, 4) if dry_run else None,
             "avg_pii_masking_integrity": round(avg_pii, 4),
         },
         "quality_gates_passed": all(gate_checks.values()),
@@ -195,6 +218,32 @@ async def run_evaluation_suite(
         "target_benchmarks": PRD_QUALITY_GATES,
         "cases": [asdict(r) for r in results],
     }
+
+
+async def run_evaluation_suite(
+    *,
+    dataset_path: Path = DEFAULT_DATASET_PATH,
+    sync_langfuse: bool = False,
+    dry_run: bool = False,
+    settings: Settings | None = None,
+) -> dict[str, Any]:
+    """Evaluate real workflow logic; offline samples never establish live model quality."""
+    if dry_run:
+        if sync_langfuse:
+            raise OfflineEvaluationError("Dataset sync is incompatible with offline evaluation")
+        with offline_evaluation() as attempts:
+            summary = await _run_evaluation_suite(
+                dataset_path=dataset_path, dry_run=True, settings=isolated_settings(settings)
+            )
+            if attempts:
+                raise OfflineEvaluationError(
+                    "Unexpected external operation during offline evaluation"
+                )
+            summary["offline_external_attempts"] = len(attempts)
+            return summary
+    return await _run_evaluation_suite(
+        dataset_path=dataset_path, sync_langfuse=sync_langfuse, settings=settings
+    )
 
 
 def main() -> int:
@@ -208,10 +257,33 @@ def main() -> int:
     parser.add_argument(
         "--output", type=str, default="", help="Optional path to persist JSON evaluation report."
     )
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET_PATH)
     args = parser.parse_args()
 
-    summary = asyncio.run(
-        run_evaluation_suite(dry_run=args.dry_run, sync_langfuse=args.sync_langfuse)
+    try:
+        summary = asyncio.run(
+            run_evaluation_suite(
+                dataset_path=args.dataset, dry_run=args.dry_run, sync_langfuse=args.sync_langfuse
+            )
+        )
+    except (DatasetValidationError, OfflineEvaluationError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(
+        json.dumps(
+            {
+                key: summary[key]
+                for key in (
+                    "dataset_size",
+                    "execution_mode",
+                    "quality_gate_scope",
+                    "live_model_quality_verified",
+                    "langfuse_delivery_verified",
+                    "cost_measurement",
+                )
+            },
+            indent=2,
+        )
     )
     if args.output:
         Path(args.output).write_text(json.dumps(summary, indent=2), encoding="utf-8")

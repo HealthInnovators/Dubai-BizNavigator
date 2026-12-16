@@ -1,0 +1,24 @@
+# Step 17 - Langfuse failure diagnosis
+
+Recovered dev 5a51290f52d1baf762c59b3d62b20cfa134604f0 and main 184a9c620d86e4728a06d1975aa96d6a49e4db68 with a clean tree and empty index. Read the requested historical reports, Step 16C, ADR-002/005, CI and relevant paragraphs from repository and immediate-parent BRD/PRD/SRD documents read-only. Historical Step 10 supplies exit 1 but no traceback, duration or failure location. Its cause cannot be recovered retrospectively; historical memory-pressure attribution is unproven.
+
+Installed versions: Langfuse 5.3.0, Mem0 2.2.1, DeepAgents 0.7.46, LangGraph 1.2.25, NeMo 0.25.0, pytest 9.2.0 and pytest-asyncio 1.5.0. Inspected installed Langfuse constructor, propagate_attributes, observation, callback, score, flush/shutdown and trace-ID interfaces. No upgrade/install occurred.
+
+The CLI accepts --dry-run, --sync-langfuse and --output. It loads the JSON dataset, constructs Settings, Langfuse, NeMo and the real application orchestrator, executes the two HITL gates, scores final artifacts, optionally syncs and returns 0/1 for quality gates. The dataset has 56 unique identifiers across eight categories. Existing latest_eval_report.json is historical and remains untouched. Workflow specialists use deterministic application logic and sample regulatory references when unconfigured, not live model quality judgments. The root DeepAgent is constructed, while workflow execution uses the separate LangGraph workflow.
+
+Safety inspection found dry-run only disables Langfuse in default Settings; supplied Settings and provider credentials can enable external initialization. Tests therefore clear provider credentials and use testing/telemetry-disabled process configuration plus an outbound connection/DNS/UDP guard before imports. Windows asyncio's internal socketpair creation alone is permitted. A 120-second launcher captures output and kills only its own identified process tree on timeout. No timeout occurred. Existing backend virtualenv is used directly, as authorized; uv is not required on PATH.
+
+Commands from repository root:
+
+`apps/backend/.venv/Scripts/python.exe .tmp_runtime_runner.py .tmp_offline_entry.py direct evals/run_langfuse_evals.py --dry-run`
+
+The first guard implementation blocked Windows asyncio's internal socketpair: exit 1, 9.672 seconds, before dataset execution. This is diagnostic-harness error, not application evidence. After correcting the guard, the existing script exited 0 in 12.281 seconds and reported all seven existing gates true (licensing/prefill/completion/PII=1, unsupported citations=0, estimated cost=0, p95=0.0974 seconds). The guard blocked one attempted outbound call. A diagnostic follow-up exited 0 in 8.156 seconds, same gate outcomes, p95=0.0458 seconds. Installed NeMo telemetry uses urllib.request and an optional usage-reporting thread; its supported NEMO_GUARDRAILS_NO_USAGE_STATS opt-out is distinct from Langfuse. These are deterministic sample results, not delivery or real-model evidence. The suppressed call was not allowed to transmit data. Original script emits warnings for application-specific NeMo YAML keys; no business/security policy was altered to suppress them.
+
+Historical REM-05 exit 1: NOT REPRODUCED; root cause unknown. Current verified reliability defects: dry-run credential inheritance/optional usage reporting, absent dataset schema and uniqueness validation, domain-only citation scoring, weak empty-result diagnostics and unlabelled sample/cost results. These affect dependable offline acceptance, independently of the historical exit. No SDK import incompatibility or dataset loading failure was reproduced.
+
+Proposed narrow Step 18 fix: validated dataset loader, explicit isolated dry-run settings, supported usage-reporting opt-out plus scoped connection guard, truthful sample/live labels, stricter citation/missing-artifact scoring, bounded lifecycle cleanup and focused external-boundary tests. Retain all existing quality thresholds, business logic and historical datasets/reports. Verify CLI exit paths, deterministic fixture metrics, disabled client, SDK signatures/fakes, masking, metadata and error propagation offline. Live Langfuse delivery and actual LLM quality remain unverified. No claim that these changes recover the missing historical traceback.
+
+
+## Step 20A recovered final checkpoint
+
+Final saved evidence is archived in AI_RUNTIME_EXECUTION_EVIDENCE.md and reconciled in AI_RUNTIME_REGRESSION_RESULTS.md: 211 distinct passes, including 131 security and 80 runtime/evaluation/memory; successful static checks and corrected 56-case offline dry run. Earlier counts above are historical development checkpoints, not additive. No suite was repeated in recovery. Step 20B found raw SDK exception logging in the runner dataset-sync paths; see STEP_20B_AI_RUNTIME_PRE_COMMIT_REVIEW.md. Historical root causes and live verification limitations remain as stated.

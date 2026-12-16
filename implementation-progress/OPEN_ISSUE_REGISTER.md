@@ -33,3 +33,19 @@ The original Step 16 disposition below is historical; Step 16A blocked REM-01 un
 The original master audit and its subordinate findings remain preserved in [the historical register](../audit-reports/MASTER_AUDIT_REPORT.md). Its priorities concern an earlier tree. [Post-merge dispositions](../post-merge-verification/HISTORICAL_AUDIT_STATUS.md) and the [baseline backlog](BACKEND_REMEDIATION_BACKLOG.md) retain their original evidence.
 
 Batch disposition: REM-01, REM-02 and REM-17 are RESOLVED AND VERIFIED within the offline scope in Step 16. Historical M-09 (optional feature claims), M-10 (workflow ports and legacy clients), M-11 (performance and telemetry review) and M-12 (naming and obsolete helper cleanup) remain DEFERRED pending current-tree review.
+
+## Steps 17-18 current runtime disposition
+Historical REM-05 exit1 is NOT REPRODUCED; original traceback/cause remain unavailable. Current dry-run completes56 cases with explicit sample labels, unchanged thresholds and zero outbound attempts. Offline isolation/dataset/scoring and directlyaffected observability lifecycle/trace-ID defects are RESOLVED AND VERIFIED in targeted tests; final batchstaticverification pending. No live modelquality or Langfuse delivery claim. Sandbox pytesttemporary-directory errors were execution-environment issues and are retained in Step18, not counted as functional passes. Other historical/deferred issues unchanged.
+
+## Step19 current Mem0 disposition
+Historical default-home import failure: ENVIRONMENT LIMITATION / sandboxrestriction; controlledhomeguard reproduces the import-time directory requirement without writinghome. InstalledSDK2.2.1 imports successfully with supportedwritableMEM0_DIR and zero outboundattempts. Verifiedapplicationinitializationgaps (missingstatepath integration, platformcredentialabsence switchingtoOSS) fixed withoutchangingvectorbackend or PostgreSQLfallback. New10-caseinitialization suite passes; finalbatchstatic/runtimeverificationpending. RealPgVector/embedding/platform/persistentretrievalremainunverified. Nohomepermissionschanged or paidcalls.
+
+
+## Step 20A-20B recovered final disposition
+
+REM-05: historical failure NOT REPRODUCED; offline defects fixed and verified; live delivery/model quality pending. REM-06: historical cause unconfirmed, seven files/28 cases now pass offline. REM-07: home-write environment limitation; supported state directory and provider-preserving initialization verified; live persistent backend pending. Final distinct result 211 passes with successful static checks. New review blocker AI-RUNTIME-REVIEW-01: raw SDK exception logging in runner dataset-sync paths, as detailed in STEP_20B_AI_RUNTIME_PRE_COMMIT_REVIEW.md. Previously committed security code remains unchanged. Other deferred issues remain deferred.
+
+
+## Steps 20C-20D final outcome
+
+AI-RUNTIME-REVIEW-01 RESOLVED AND VERIFIED: both synchronization diagnostics now log only exception class plus operation/failure event. Original synthetic reproduction retained (4 expected failures/3 passes); final fresh distinct regression 218 passed (131 prior security + 80 prior runtime/evaluation/memory + 7 new sync security), zero final failures/skips/errors/timeouts. Syntax/Ruff/scoped and full mypy passed, full scope 152 application files. Corrected 56-case sample dry run passes all gates with zero attempts and unchanged thresholds. Intermediate blocked EC2 metadata discovery is retained separately, corrected only in the diagnostic environment. See STEP_20C_LANGFUSE_DIAGNOSTIC_SECURITY_FIX.md, STEP_20D_AI_RUNTIME_FINAL_REGRESSION.md and separate new JSONL evidence. READY WITH VERIFICATION LIMITATIONS. Historical Langfuse exit-1 cause remains unknown; historical timeout cause remains unconfirmed. Live model quality, actual Langfuse delivery, persistent Mem0 backend behavior and full backend integration remain unverified. No staging, commits, pushes or Steps 21-25.

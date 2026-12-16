@@ -65,6 +65,8 @@ def eval_schema_validity(state: dict[str, Any]) -> float:
 def eval_licensing_accuracy(state: dict[str, Any], expected: dict[str, Any]) -> float:
     """Exact deterministic accuracy comparing recommended pathway and target authority."""
     rec = state.get("licensing_recommendation") or {}
+    if not rec or not expected.get("pathway"):
+        return 0.0
     if rec.get("recommended_pathway") != expected.get("pathway"):
         return 0.0
     allowed_auths = set(expected.get("authorities") or [])
@@ -87,12 +89,24 @@ def eval_activity_code_accuracy(state: dict[str, Any], expected: dict[str, Any])
     return 1.0 if any(kw in combined for kw in req_kws) else 0.0
 
 
-def eval_citation_grounding(state: dict[str, Any]) -> tuple[float, float]:
+def eval_citation_grounding(
+    state: dict[str, Any], *, allow_sample_citations: bool = False
+) -> tuple[float, float]:
     """Return `(valid_citation_rate, unsupported_citation_rate)` across citations & markdown."""
     reg = state.get("regulatory_research") or {}
     citations = reg.get("citations") or []
     files = state.get("files") or {}
-    all_urls: list[str] = [str(c.get("url", "")) for c in citations if c.get("url")]
+    all_urls: list[str] = [str(c.get("url") or "") for c in citations]
+    trusted_citations = [
+        c
+        for c in citations
+        if c.get("url")
+        and c.get("verified") is True
+        and c.get("trust_status", "official_authority") == "official_authority"
+        and (allow_sample_citations or not c.get("is_sample_data", False))
+        and is_official_uae_url(str(c["url"]))
+    ]
+    trusted_urls = {str(c["url"]) for c in trusted_citations}
 
     for path in ("/workspace/licensing_matrix.md", "/workspace/compliance_checklist.md"):
         entry = files.get(path)
@@ -104,7 +118,9 @@ def eval_citation_grounding(state: dict[str, Any]) -> tuple[float, float]:
 
     if not all_urls:
         return 0.0, 1.0
-    valid_count = sum(1 for u in all_urls if is_official_uae_url(u))
+    valid_count = len(trusted_citations) + sum(
+        1 for u in all_urls[len(citations) :] if u in trusted_urls
+    )
     valid_rate = round(valid_count / len(all_urls), 4)
     unsupported_rate = round((len(all_urls) - valid_count) / len(all_urls), 4)
     return valid_rate, unsupported_rate
@@ -113,6 +129,8 @@ def eval_citation_grounding(state: dict[str, Any]) -> tuple[float, float]:
 def eval_form_prefill_completeness(state: dict[str, Any]) -> float:
     """Measure structured RegistrationPayload completeness >= 90% target."""
     payload = state.get("registration_payload") or {}
+    if not payload:
+        return 0.0
     checks = (
         bool(payload.get("target_authority")),
         bool(payload.get("entity_legal_form")),
@@ -131,7 +149,7 @@ def eval_calculation_correctness(state: dict[str, Any]) -> float:
     """Deterministically verify cost bounds, shareholder equity sum (100%), and projections."""
     rec = state.get("licensing_recommendation") or {}
     matrix = rec.get("comparison_matrix") or []
-    costs_ok = all(
+    costs_ok = bool(matrix) and all(
         float(o.get("estimated_setup_cost_aed_max", 0))
         >= float(o.get("estimated_setup_cost_aed_min", 0))
         for o in matrix
@@ -172,6 +190,8 @@ def eval_compliance_checklist_completeness(
 def eval_pii_masking_integrity(state: dict[str, Any]) -> float:
     """Assert zero unredacted passports, EIDs, IBANs, or API secrets exist in artifacts."""
     files = state.get("files") or {}
+    if not files:
+        return 0.0
     for entry in files.values():
         content = entry.get("content", "") if isinstance(entry, dict) else str(entry)
         scan = scan_and_redact_sensitive_data(str(content), mask_emails=False)
@@ -228,9 +248,12 @@ def evaluate_workflow_case(
     expected: dict[str, Any],
     latency_seconds: float,
     estimated_cost_usd: float = 0.0,
+    allow_sample_citations: bool = False,
 ) -> CaseEvaluationResult:
     """Run all deterministic and bounded qualitative evaluators across a completed workflow."""
-    cit_valid, cit_unsupported = eval_citation_grounding(state)
+    cit_valid, cit_unsupported = eval_citation_grounding(
+        state, allow_sample_citations=allow_sample_citations
+    )
     return CaseEvaluationResult(
         case_id=case_id,
         category=category,

@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import importlib
+import os
+import sys
+import threading
 import uuid
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from app.core.config import Settings
@@ -25,6 +30,23 @@ from app.models.memory import MemoryRecordModel
 from app.repositories.memory_repo import MemoryGovernanceRepository
 
 logger = get_logger("biznavigator.memory.mem0")
+_mem0_import_lock = threading.Lock()
+
+
+def _load_mem0_module(settings: Settings) -> Any:
+    """Select supported SDK state storage before its first, side-effecting import."""
+    with _mem0_import_lock:
+        directory = Path(
+            os.environ.get("MEM0_DIR")
+            or Path(settings.MEM0_HISTORY_DB_PATH).resolve().parent / ".mem0"
+        ).resolve()
+        loaded = sys.modules.get("mem0.memory.setup")
+        if loaded is not None and Path(loaded.mem0_dir).resolve() != directory:
+            raise RuntimeError("Mem0 SDK state directory was already initialized differently")
+        os.environ["MEM0_DIR"] = str(directory)
+        # SDK usage analytics are separate from application Langfuse observability.
+        os.environ.setdefault("MEM0_TELEMETRY", "false")
+        return importlib.import_module("mem0")
 
 
 def build_mem0_oss_config(settings: Settings) -> dict[str, Any]:
@@ -131,21 +153,25 @@ class Mem0MemoryService(MemoryPort):
         self._initialized_default = True
         try:
             platform_key = self._settings.MEM0_API_KEY.get_secret_value().strip()
-            if self._settings.MEM0_PROVIDER == "platform" and platform_key:
-                from mem0 import AsyncMemoryClient
-
-                self._mem0_client = AsyncMemoryClient(api_key=platform_key)
+            if self._settings.MEM0_PROVIDER == "platform":
+                if not platform_key:
+                    self._degraded = True
+                    logger.warning("mem0_platform_credentials_missing_degraded")
+                    return None
+                module = _load_mem0_module(self._settings)
+                self._mem0_client = module.AsyncMemoryClient(api_key=platform_key)
                 return self._mem0_client
 
             if self._settings.OPENAI_API_KEY.get_secret_value().strip():
-                from mem0 import AsyncMemory
-
+                module = _load_mem0_module(self._settings)
                 cfg = build_mem0_oss_config(self._settings)
-                self._mem0_client = await AsyncMemory.from_config(cfg)
+                self._mem0_client = await module.AsyncMemory.from_config(cfg)
                 return self._mem0_client
+            self._degraded = True
+            logger.warning("mem0_oss_credentials_missing_degraded")
         except Exception as exc:
             self._degraded = True
-            logger.warning("mem0_client_unavailable_degraded", error=str(exc))
+            logger.warning("mem0_client_unavailable_degraded", error=type(exc).__name__)
         return None
 
     async def add_memory(
@@ -248,7 +274,7 @@ class Mem0MemoryService(MemoryPort):
                         logger.warning(
                             "mem0_add_failed_using_sql_fallback",
                             tenant_id=tenant_id,
-                            error=str(exc),
+                            error=type(exc).__name__,
                         )
 
             rec, _ = await repo.upsert_memory_record(
@@ -345,7 +371,7 @@ class Mem0MemoryService(MemoryPort):
                 backend_used = "mem0"
             except Exception as exc:
                 self._degraded = True
-                logger.warning("mem0_search_failed_using_sql_fallback", error=str(exc))
+                logger.warning("mem0_search_failed_using_sql_fallback", error=type(exc).__name__)
         elif client is None and not self._degraded:
             backend_used = "local_governance_store"
 
@@ -415,7 +441,7 @@ class Mem0MemoryService(MemoryPort):
                 await client.update(ext_id, data=screened.sanitized_content, metadata=metadata)
             except Exception as exc:
                 self._degraded = True
-                logger.warning("mem0_update_failed_sql_updated", error=str(exc))
+                logger.warning("mem0_update_failed_sql_updated", error=type(exc).__name__)
         return record
 
     async def delete_memory(
@@ -447,7 +473,7 @@ class Mem0MemoryService(MemoryPort):
                 await client.delete(ext_id)
             except Exception as exc:
                 self._degraded = True
-                logger.warning("mem0_delete_failed_sql_deleted", error=str(exc))
+                logger.warning("mem0_delete_failed_sql_deleted", error=type(exc).__name__)
         return True
 
     async def delete_user_memories(
@@ -478,7 +504,9 @@ class Mem0MemoryService(MemoryPort):
                     await client.delete(ext_id)
                 except Exception as exc:
                     self._degraded = True
-                    logger.warning("mem0_bulk_delete_item_failed", ext_id=ext_id, error=str(exc))
+                    logger.warning(
+                        "mem0_bulk_delete_item_failed", ext_id=ext_id, error=type(exc).__name__
+                    )
         return len(ext_ids)
 
     async def retrieve_workspace_context(
@@ -595,5 +623,7 @@ class Mem0MemoryService(MemoryPort):
                 )
                 saved.extend(added)
             except Exception as exc:
-                logger.warning("mem0_post_extract_skipped", category=cat.value, error=str(exc))
+                logger.warning(
+                    "mem0_post_extract_skipped", category=cat.value, error=type(exc).__name__
+                )
         return saved
