@@ -21,7 +21,7 @@ from app.integrations.connectors import (
     RegulatoryResearchConnector,
     UAEFTAConnector,
 )
-from app.integrations.email import InMemoryLoggingEmailDelivery
+from app.integrations.email import EmailDeliveryPort, build_email_delivery
 from app.integrations.framework import BaseExternalConnector
 from app.integrations.metadata import (
     IntegrationHealthSnapshot,
@@ -42,14 +42,12 @@ class IntegrationRegistry:
         settings: Settings,
         secrets: SecretsManagerPort | None = None,
         storage: S3ObjectStorageService | None = None,
-        email_delivery: InMemoryLoggingEmailDelivery | None = None,
+        email_delivery: EmailDeliveryPort | None = None,
     ) -> None:
         self.settings = settings
         self.secrets = secrets or build_secrets_manager(settings)
+        self._email_delivery = email_delivery or build_email_delivery(settings)
         self._storage = storage or S3ObjectStorageService(settings)
-        self._email_delivery = email_delivery or InMemoryLoggingEmailDelivery(
-            capture_messages=settings.is_testing
-        )
         env = settings.INTEGRATION_ENVIRONMENT
 
         connectors: list[BaseExternalConnector[Any, Any]] = [

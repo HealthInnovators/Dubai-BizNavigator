@@ -6,11 +6,13 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.deps import AppContainer, build_container, get_container
 from app.api.v1.router import api_v1_router
+from app.core.auth_rate_limit import AuthRateLimiter
 from app.core.config import Environment, Settings, get_settings
 from app.core.exceptions import BizNavigatorError
 from app.core.logging import configure_logging, get_logger
@@ -58,7 +60,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             try:
                 await container.checkpointer_manager.shutdown()
             finally:
-                await container.database.dispose()
+                try:
+                    limiter = getattr(container, "auth_rate_limiter", None)
+                    if isinstance(limiter, AuthRateLimiter):
+                        await limiter.close()
+                finally:
+                    await container.database.dispose()
         logger.info("application_shutdown_complete")
 
 
@@ -92,6 +99,15 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
         )
 
     application.middleware("http")(observability_request_middleware)
+
+    @application.exception_handler(RequestValidationError)
+    async def handle_request_validation(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={"error": {"code": "REQUEST_VALIDATION", "message": "Invalid request fields."}},
+        )
 
     @application.exception_handler(BizNavigatorError)
     async def handle_domain_error(request: Request, exc: BizNavigatorError) -> JSONResponse:

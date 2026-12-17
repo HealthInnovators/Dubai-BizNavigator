@@ -275,6 +275,14 @@ class Settings(BaseSettings):
     BANKING_MTLS_CA_PATH: str = ""
     EMAIL_PROVIDER: Literal["in_memory", "sendgrid", "smtp"] = "in_memory"
     SENDGRID_API_KEY: SecretStr = Field(default=SecretStr(""))
+    EMAIL_FROM_ADDRESS: str = ""
+    EMAIL_APP_BASE_URL: str = "http://localhost:3000"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = Field(default=465, ge=1, le=65535)
+    SMTP_SECURITY: Literal["implicit_tls", "starttls"] = "implicit_tls"
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: SecretStr = Field(default=SecretStr(""))
+    EMAIL_TIMEOUT_SECONDS: float = Field(default=5.0, ge=1.0, le=30.0)
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod

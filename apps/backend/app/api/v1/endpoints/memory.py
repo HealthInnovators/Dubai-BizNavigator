@@ -8,11 +8,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.deps import AppContainer, get_container, require_permission
+from app.core.exceptions import AuthorizationError
 from app.core.rbac import PermissionCode
 from app.core.security import AuthContext
 from app.memory.port import MemoryContextBundle, MemoryRecord, MemorySearchResult
 from app.memory.privacy import MemoryCategory
 from app.repositories.memory_repo import MemoryGovernanceRepository
+from app.repositories.workspace_repo import WorkspaceRepository
 from app.schemas.memory import (
     MemoryAuditLogResponse,
     MemoryConsentRequest,
@@ -22,6 +24,27 @@ from app.schemas.memory import (
     OrganizationMemoryPolicyResponse,
     OrganizationMemoryPolicyUpdateRequest,
 )
+
+
+async def _authorize_memory_workspace(
+    container: AppContainer,
+    auth: AuthContext,
+    workspace_id: uuid.UUID | None,
+    *,
+    write: bool = False,
+) -> None:
+    if workspace_id is None:
+        return
+    async with container.database.tenant_session(auth.tenant_id) as session:
+        _, scope = await WorkspaceRepository(session, auth.tenant_id).check_workspace_access(
+            workspace_id=workspace_id,
+            user_id=auth.user_id,
+            role_name=auth.role,
+            required_level="edit" if write else "view",
+        )
+        if scope == "shared_artifacts_only":
+            raise AuthorizationError("Artifact-only sharing does not authorize workspace memory.")
+
 
 router = APIRouter(prefix="/memory", tags=["Long-Term Memory (Mem0)"])
 
@@ -36,6 +59,7 @@ async def search_memory_records(
     container: AppContainer = Depends(get_container),
 ) -> MemorySearchResult:
     """Search non-expired tenant memories strictly isolated to verified principal."""
+    await _authorize_memory_workspace(container, auth, workspace_id)
     return await container.memory_service.search_memories_with_status(
         tenant_id=str(auth.tenant_id),
         user_id=str(auth.user_id),
@@ -53,6 +77,7 @@ async def create_memory_record(
     container: AppContainer = Depends(get_container),
 ) -> list[MemoryRecord]:
     """Screen PII, verify consent & org policy, deduplicate, and save semantic memory."""
+    await _authorize_memory_workspace(container, auth, payload.workspace_id, write=True)
     return await container.memory_service.add_memory(
         tenant_id=str(auth.tenant_id),
         user_id=str(auth.user_id),
@@ -118,6 +143,7 @@ async def get_workspace_memory_context(
     container: AppContainer = Depends(get_container),
 ) -> MemoryContextBundle:
     """Fetch categorized cross-session memories and confirmation prompts."""
+    await _authorize_memory_workspace(container, auth, workspace_id)
     return await container.memory_service.retrieve_workspace_context(
         tenant_id=str(auth.tenant_id),
         user_id=str(auth.user_id),

@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
-from app.integrations.email import DispatchedEmail, InMemoryLoggingEmailDelivery
+from app.integrations.email import (
+    DispatchedEmail,
+    EmailDeliveryPort,
+    InMemoryLoggingEmailDelivery,
+    SMTPEmailDelivery,
+)
 from app.integrations.framework import BaseExternalConnector, ConnectorResilienceConfig
 from app.integrations.metadata import ProviderAvailabilityRecord
 from app.integrations.secrets import SecretsManagerPort
@@ -48,7 +54,7 @@ class EmailNotificationConnector(
         *,
         settings: Settings,
         secrets: SecretsManagerPort,
-        delivery: InMemoryLoggingEmailDelivery,
+        delivery: EmailDeliveryPort,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         super().__init__(
@@ -56,7 +62,7 @@ class EmailNotificationConnector(
             environment=settings.INTEGRATION_ENVIRONMENT,
             config=ConnectorResilienceConfig(
                 timeout_seconds=10.0,
-                max_retries=3,
+                max_retries=0,
                 requests_per_minute=settings.INTEGRATION_RATE_LIMIT_PER_MIN,
             ),
         )
@@ -76,7 +82,7 @@ class EmailNotificationConnector(
             api_documentation_url="https://docs.sendgrid.com/api-reference/mail-send/mail-send",
             authentication_type="smtp_or_api_key",
             sandbox_availability=True,
-            production_availability=has_sendgrid,
+            production_availability=isinstance(self._delivery, SMTPEmailDelivery),
             supported_operations=[
                 "send_auth_verification",
                 "send_password_reset",
@@ -84,7 +90,7 @@ class EmailNotificationConnector(
             ],
             last_successful_test=self.last_successful_test,
             known_limitations=[
-                "Uses InMemoryLoggingEmailDelivery in development/testing unless SENDGRID_API_KEY is configured.",
+                "Auth email uses the configured SMTP port; SendGrid HTTP transport is not composed for production.",
             ],
             circuit_state=self._breaker.state,
             last_error_classification=self.last_error_classification,
@@ -127,21 +133,23 @@ class EmailNotificationConnector(
                 )
 
         if request.kind == "compliance_reminder":
-            self._delivery.send_compliance_reminder(
+            await asyncio.to_thread(
+                self._delivery.send_compliance_reminder,
                 recipient=request.recipient,
                 tenant_id=request.tenant_id,
                 subject=request.subject,
                 deadline_reference=request.reference_token or idempotency_key,
             )
         else:
-            self._delivery.send_auth_email(
+            await asyncio.to_thread(
+                self._delivery.send_auth_email,
                 DispatchedEmail(
                     recipient=request.recipient,
                     kind="email_verification",
                     subject=request.subject,
                     token=request.reference_token or idempotency_key,
                     tenant_id=request.tenant_id,
-                )
+                ),
             )
         return EmailNotificationResponse(
             provider_backend=self._settings.EMAIL_PROVIDER,
@@ -149,4 +157,8 @@ class EmailNotificationConnector(
         )
 
     async def _probe_health(self) -> tuple[bool, str]:
-        return True, f"Email provider '{self._settings.EMAIL_PROVIDER}' ready for dispatch"
+        if isinstance(self._delivery, SMTPEmailDelivery):
+            return True, "SMTP configured; live acceptance and delivery unverified"
+        if isinstance(self._delivery, InMemoryLoggingEmailDelivery):
+            return False, "Development/testing sink only; no external delivery"
+        return False, "Transactional email unavailable"

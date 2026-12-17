@@ -5,7 +5,6 @@ import {
   fetchCurrentPrincipal,
   getStoredTokens,
   logoutSession,
-  switchOrganization as apiSwitchOrganization,
 } from "@/services/authClient";
 import type { AuthenticatedPrincipal } from "@/types/auth";
 
@@ -49,12 +48,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await logoutSession();
     setPrincipal(null);
+    window.location.assign("/login");
   }, []);
 
   const switchOrg = useCallback(
     async (organizationId: string) => {
-      await apiSwitchOrganization(organizationId);
-      await refreshPrincipal();
+      window.location.assign("/login?organization_id=" + encodeURIComponent(organizationId));
     },
     [refreshPrincipal]
   );

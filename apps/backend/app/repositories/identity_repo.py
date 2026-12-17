@@ -305,9 +305,11 @@ class IdentityRepository:
         member_stmt = (
             select(Role.name)
             .join(OrganizationMember, OrganizationMember.role_id == Role.id)
+            .join(Organization, Organization.id == OrganizationMember.organization_id)
             .where(
                 OrganizationMember.tenant_id == tenant_id,
                 OrganizationMember.organization_id == tenant_id,
+                Organization.status == "active",
                 OrganizationMember.user_id == user.id,
             )
         )
@@ -332,12 +334,14 @@ class IdentityRepository:
             select(User, Role.name)
             .join(OrganizationMember, OrganizationMember.user_id == User.id)
             .join(Role, Role.id == OrganizationMember.role_id)
+            .join(Organization, Organization.id == OrganizationMember.organization_id)
             .where(
                 User.tenant_id == tenant_id,
                 User.id == user_id,
                 User.is_active.is_(True),
                 OrganizationMember.tenant_id == tenant_id,
                 OrganizationMember.organization_id == tenant_id,
+                Organization.status == "active",
             )
         )
         row = (await self._session.execute(stmt)).first()
@@ -399,7 +403,12 @@ class IdentityRepository:
         ) is not None
 
     async def resolve_active_session_role(
-        self, *, tenant_id: uuid.UUID, user_id: uuid.UUID, jti: str
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        user_id: uuid.UUID,
+        jti: str,
+        require_email_verified: bool = False,
     ) -> str | None:
         """Return DB-current RBAC role when JWT session & membership are valid, else None."""
         now = datetime.now(UTC)
@@ -417,14 +426,19 @@ class IdentityRepository:
         member_stmt = (
             select(Role.name)
             .join(OrganizationMember, OrganizationMember.role_id == Role.id)
+            .join(Organization, Organization.id == OrganizationMember.organization_id)
             .join(User, User.id == OrganizationMember.user_id)
             .where(
                 OrganizationMember.tenant_id == tenant_id,
                 OrganizationMember.organization_id == tenant_id,
+                Organization.status == "active",
                 OrganizationMember.user_id == user_id,
                 User.is_active.is_(True),
+                User.tenant_id == tenant_id,
             )
         )
+        if require_email_verified:
+            member_stmt = member_stmt.where(User.email_verified.is_(True))
         return (await self._session.execute(member_stmt)).scalar_one_or_none()
 
     async def get_session_by_refresh_hash(
@@ -435,7 +449,7 @@ class IdentityRepository:
             UserSession.tenant_id == tenant_id,
             UserSession.refresh_token_hash == refresh_token_hash,
         )
-        return (await self._session.execute(stmt)).scalar_one_or_none()
+        return (await self._session.execute(stmt.with_for_update())).scalar_one_or_none()
 
     async def list_user_sessions(
         self, *, tenant_id: uuid.UUID, user_id: uuid.UUID
@@ -534,14 +548,14 @@ class IdentityRepository:
             EmailVerificationToken.tenant_id == tenant_id,
             EmailVerificationToken.token_hash == token_hash,
         )
-        row = (await self._session.execute(stmt)).scalar_one_or_none()
+        row = (await self._session.execute(stmt.with_for_update())).scalar_one_or_none()
         if row is None or row.used_at is not None or row.expires_at <= now:
             raise AuthenticationError("Invalid or expired email verification token.")
 
-        row.used_at = now
         user = await self.get_user_by_id(tenant_id=tenant_id, user_id=row.user_id)
-        if user is None:
-            raise AuthenticationError("Associated user record no longer exists.")
+        if user is None or not user.is_active or user.email.lower().strip() != row.email:
+            raise AuthenticationError("Associated account is unavailable or changed.")
+        row.used_at = now
         user.email_verified = True
         user.email_verified_at = now
         await self._session.flush()
@@ -602,14 +616,14 @@ class IdentityRepository:
             PasswordResetToken.tenant_id == tenant_id,
             PasswordResetToken.token_hash == token_hash,
         )
-        row = (await self._session.execute(stmt)).scalar_one_or_none()
+        row = (await self._session.execute(stmt.with_for_update())).scalar_one_or_none()
         if row is None or row.used_at is not None or row.expires_at <= now:
             raise AuthenticationError("Invalid or expired password reset token.")
 
-        row.used_at = now
         user = await self.get_user_by_id(tenant_id=tenant_id, user_id=row.user_id)
-        if user is None:
-            raise AuthenticationError("Associated user record no longer exists.")
+        if user is None or not user.is_active or user.email.lower().strip() != row.email:
+            raise AuthenticationError("Associated account is unavailable or changed.")
+        row.used_at = now
         user.password_hash = new_password_hash
         user.email_verified = True
         user.email_verified_at = user.email_verified_at or now
@@ -687,6 +701,15 @@ class IdentityRepository:
             for member, user, role in rows
         ]
 
+    async def _lock_membership_changes(self, tenant_id: uuid.UUID) -> None:
+        result = await self._session.execute(
+            select(Organization.id)
+            .where(Organization.id == tenant_id, Organization.status == "active")
+            .with_for_update()
+        )
+        if result.scalar_one_or_none() is None:
+            raise AuthorizationError("Organization is unavailable for membership changes.")
+
     async def _count_admins(self, *, tenant_id: uuid.UUID) -> int:
         stmt = (
             select(func.count(OrganizationMember.id))
@@ -716,6 +739,7 @@ class IdentityRepository:
         target_role_enum = assert_can_assign_role(actor_role, target_role_name)
         actor_enum = parse_system_role(actor_role)
 
+        await self._lock_membership_changes(tenant_id)
         stmt = (
             select(OrganizationMember, User, Role)
             .join(User, User.id == OrganizationMember.user_id)
@@ -776,6 +800,7 @@ class IdentityRepository:
     ) -> uuid.UUID:
         """Remove a teammate from the organization and revoke their sessions."""
         actor_enum = parse_system_role(actor_role)
+        await self._lock_membership_changes(tenant_id)
         stmt = (
             select(OrganizationMember, User, Role)
             .join(User, User.id == OrganizationMember.user_id)
@@ -905,9 +930,10 @@ class IdentityRepository:
             .where(
                 OrganizationInvitation.tenant_id == tenant_id,
                 OrganizationInvitation.id == invitation_id,
+                Organization.status == "active",
             )
         )
-        row = (await self._session.execute(stmt)).first()
+        row = (await self._session.execute(stmt.with_for_update(of=OrganizationInvitation))).first()
         if row is None:
             raise AuthenticationError("Invalid organization invitation.")
         inv, role, org = row
@@ -992,7 +1018,15 @@ class IdentityRepository:
         )
         existing = (await self._session.execute(stmt)).scalar_one_or_none()
         if existing is not None:
-            existing.claims_json = redact_sensitive_value(claims_json)
+            if existing.user_id != user_id:
+                raise AuthorizationError("OIDC subject is bound to another identity.")
+            existing.claims_json = redact_sensitive_value(
+                {
+                    k: v
+                    for k, v in claims_json.items()
+                    if k in {"iss", "aud", "sub", "email_verified"}
+                }
+            )
             await self._session.flush()
             return existing
 
@@ -1002,7 +1036,13 @@ class IdentityRepository:
             provider=provider.lower(),
             provider_subject=provider_subject,
             email=email.lower().strip(),
-            claims_json=redact_sensitive_value(claims_json),
+            claims_json=redact_sensitive_value(
+                {
+                    k: v
+                    for k, v in claims_json.items()
+                    if k in {"iss", "aud", "sub", "email_verified"}
+                }
+            ),
         )
         self._session.add(ident)
         await self._session.flush()

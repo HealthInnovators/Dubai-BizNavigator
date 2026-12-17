@@ -77,3 +77,20 @@ No PostgreSQL server was started or contacted. No migration was applied. Actual 
 | REM-20 relevant recovery/performance scope | PARTIALLY RESOLVED | Safe diagnostic first-dispatch boundary established; crash recovery and measured recovery/performance targets unresolved. Broader issue not closed. |
 
 REC-01 locked checkpoint-claim guard corrected and offline-tested. REC-02 historical HITL event truncated replay; reproduced with one expected failing Node case, corrected with drained-journal control, final 29 frontend and 59 recovery cases pass. Final distinct inventory 376; verification boundaries and review in STEP_25H_RECOVERY_REGRESSION_AND_REVIEW.md. No full recovery or production-readiness claim. All earlier unrelated/deferred issues remain unchanged.
+
+
+## Steps26-30 final disposition
+
+| Issue | Classification | Evidence boundary |
+|---|---|---|
+| REM-01 | RESOLVED AND VERIFIED within prior offline configuration boundary | Existing settings/JWT deployment hardening retained; no full infrastructure claim. |
+| REM-02 | RESOLVED AND VERIFIED within prior offline CORS boundary | Existing allowlists retained; 18 CORS cases pass. |
+| REM-04 | IMPLEMENTED — LIVE VERIFICATION PENDING | Secure configurable SMTP and explicit deployment unavailability; no real delivery. |
+| REM-12 | DEFERRED | Field encryption/key custody/backfill not implemented here. |
+| REM-14 | PARTIALLY RESOLVED | Scoped identity/resource corrections tested offline; live RLS and SDK isolation pending. |
+| REM-18 | ENVIRONMENT LIMITATION | Node/source checks completed; browser/TypeScript/ESLint execution pending. |
+| REM-03 / REM-10 | PARTIALLY RESOLVED | Prior workflow recovery limitations unchanged. |
+| REM-08 | IMPLEMENTED — LIVE VERIFICATION PENDING | Prior SSE verification limitations unchanged. |
+| Relevant REM-20 scope | PARTIALLY RESOLVED | Recovery/performance unmeasured; broader issue remains open. |
+
+AUTH-01..08, EMAIL-01/02 and TENANT-01..03 corrected within offline boundaries.398 selected backend+32 frontend=430; historical347/29 and SMTP22 not added. Full mypy156 passes. No real delivery/IdP/Redis/PostgreSQL proof. Step30 records exact boundaries/risks. Earlier unrelated/deferred issues preserved.

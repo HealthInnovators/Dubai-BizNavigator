@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class OrganizationMembershipSummary(BaseModel):
@@ -18,7 +18,20 @@ class OrganizationMembershipSummary(BaseModel):
     user_id: uuid.UUID
 
 
-class RegisterOrganizationRequest(BaseModel):
+class EmailRequest(BaseModel):
+    @field_validator("email", check_fields=False)
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        from app.core.email_validation import normalize_email
+        from app.core.exceptions import ValidationError
+
+        try:
+            return normalize_email(value)
+        except ValidationError:
+            raise ValueError("Invalid email address.") from None
+
+
+class RegisterOrganizationRequest(EmailRequest):
     """Create a user account and optional initial organization (defaults to personal org)."""
 
     model_config = ConfigDict(extra="forbid")
@@ -32,7 +45,7 @@ class RegisterOrganizationRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=200)
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(EmailRequest):
     """Authenticate by email/password with optional target organization scope."""
 
     model_config = ConfigDict(extra="forbid")
@@ -73,7 +86,7 @@ class VerifyEmailRequest(BaseModel):
     token: str = Field(..., min_length=16, max_length=512)
 
 
-class ResendVerificationRequest(BaseModel):
+class ResendVerificationRequest(EmailRequest):
     """Request a fresh email verification dispatch."""
 
     model_config = ConfigDict(extra="forbid")
@@ -82,7 +95,7 @@ class ResendVerificationRequest(BaseModel):
     organization_id: uuid.UUID | None = None
 
 
-class PasswordResetRequest(BaseModel):
+class PasswordResetRequest(EmailRequest):
     """Initiate single-use password recovery workflow for an email address."""
 
     model_config = ConfigDict(extra="forbid")
@@ -114,6 +127,7 @@ class SwitchOrganizationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     organization_id: uuid.UUID
+    password: str | None = Field(default=None, min_length=1, max_length=128, repr=False)
 
 
 class ProfileUpdateRequest(BaseModel):

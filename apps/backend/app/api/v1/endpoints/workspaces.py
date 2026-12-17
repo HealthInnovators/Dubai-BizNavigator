@@ -7,6 +7,7 @@ import uuid
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import AppContainer, get_container, require_permission
+from app.core.exceptions import AuthorizationError
 from app.core.rbac import PermissionCode
 from app.core.security import AuthContext
 from app.repositories.identity_repo import IdentityRepository
@@ -79,6 +80,12 @@ async def list_workspaces(
             user_id=auth.user_id,
             role_name=auth.role,
         )
+        gate_states = {}
+        for ws in rows:
+            _, scope = await WorkspaceRepository(db_sess, auth.tenant_id).check_workspace_access(
+                workspace_id=ws.id, user_id=auth.user_id, role_name=auth.role, required_level="view"
+            )
+            gate_states[ws.id] = {} if scope == "shared_artifacts_only" else ws.current_gate_state
         return [
             WorkspaceResponse(
                 id=ws.id,
@@ -86,7 +93,7 @@ async def list_workspaces(
                 owner_user_id=ws.owner_user_id,
                 name=ws.name,
                 status=ws.status,
-                current_gate_state=ws.current_gate_state,
+                current_gate_state=gate_states[ws.id],
                 created_at=ws.created_at,
                 updated_at=ws.updated_at,
             )
@@ -102,12 +109,14 @@ async def get_workspace(
 ) -> WorkspaceResponse:
     """Inspect a workspace after verifying ownership or explicit share access."""
     async with container.database.tenant_session(auth.tenant_id) as db_sess:
-        ws, _ = await WorkspaceRepository(db_sess, auth.tenant_id).check_workspace_access(
+        ws, scope = await WorkspaceRepository(db_sess, auth.tenant_id).check_workspace_access(
             workspace_id=workspace_id,
             user_id=auth.user_id,
             role_name=auth.role,
             required_level="view",
         )
+        if scope == "shared_artifacts_only":
+            raise AuthorizationError("Artifact-only sharing does not authorize workspace state.")
         return WorkspaceResponse(
             id=ws.id,
             tenant_id=ws.tenant_id,

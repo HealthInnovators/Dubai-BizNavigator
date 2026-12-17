@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import UTC, date, datetime
 from typing import Any
@@ -19,7 +20,7 @@ from app.compliance.change_management import evaluate_regulatory_change_impact
 from app.compliance.rules import ComplianceRuleConfig, verify_current_official_rules
 from app.core.config import Settings
 from app.database.session import DatabaseManager
-from app.integrations.email import InMemoryLoggingEmailDelivery
+from app.integrations.email import EmailDeliveryPort
 from app.models.compliance import (
     ComplianceAssessment,
     ComplianceDeadline,
@@ -49,7 +50,7 @@ class UAEComplianceService:
         *,
         settings: Settings,
         database: DatabaseManager,
-        email_delivery: InMemoryLoggingEmailDelivery,
+        email_delivery: EmailDeliveryPort,
     ) -> None:
         self._settings = settings
         self._db = database
@@ -399,7 +400,8 @@ class UAEComplianceService:
             max_window = max(d.reminder_schedule) if d.reminder_schedule else 30
             if days_until <= max_window:
                 if d.notify_email:
-                    self._email.send_compliance_reminder(
+                    await asyncio.to_thread(
+                        self._email.send_compliance_reminder,
                         recipient=recipient_email,
                         tenant_id=str(tenant_id),
                         subject=f"Compliance Reminder: {d.title} due {d.due_date.isoformat()}",

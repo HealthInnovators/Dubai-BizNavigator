@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import jwt
 from jwt import PyJWKClient
 from pydantic import BaseModel
 
 from app.core.config import Settings
+from app.core.email_validation import normalize_email
 from app.core.exceptions import AuthenticationError, ValidationError
 
 
@@ -23,7 +24,9 @@ class OIDCProviderConfig(BaseModel):
     client_id: str
     jwks_uri: str | None = None
     public_key_pem: str | None = None
-    algorithms: list[str] = ["RS256"]
+    algorithms: list[
+        Literal["RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "PS256", "PS384", "PS512"]
+    ] = ["RS256"]
     authorization_endpoint: str | None = None
 
 
@@ -87,8 +90,8 @@ class ConfiguredOIDCVerifier:
             try:
                 jwk_client = PyJWKClient(cfg.jwks_uri)
                 signing_key = jwk_client.get_signing_key_from_jwt(id_token).key
-            except Exception as exc:
-                raise AuthenticationError(f"Failed to fetch OIDC signing key: {exc}") from exc
+            except Exception:
+                raise AuthenticationError("OIDC signing key unavailable.") from None
         else:
             raise ValidationError(
                 f"OIDC provider '{cfg.name}' lacks both public_key_pem and jwks_uri."
@@ -103,16 +106,21 @@ class ConfiguredOIDCVerifier:
                 issuer=cfg.issuer,
                 options={"require": ["sub", "email", "exp"]},
             )
-        except Exception as exc:
-            raise AuthenticationError(f"Invalid OIDC ID token: {exc}") from exc
+        except Exception:
+            raise AuthenticationError("Invalid OIDC ID token.") from None
 
-        email = str(claims.get("email", "")).lower().strip()
-        sub = str(claims.get("sub", "")).strip()
+        if not isinstance(claims.get("email"), str) or not isinstance(claims.get("sub"), str):
+            raise AuthenticationError("OIDC identity claims have invalid types.")
+        try:
+            email = normalize_email(claims["email"])
+        except ValidationError:
+            raise AuthenticationError("OIDC email claim is invalid.") from None
+        sub = claims["sub"].strip()
         if not email or not sub:
             raise AuthenticationError("OIDC ID token missing mandatory 'sub' or 'email' claim.")
 
         full_name = str(claims.get("name") or email.split("@")[0]).strip()
-        email_verified = bool(claims.get("email_verified", False))
+        email_verified = claims.get("email_verified") is True
         return OIDCIdentityClaims(
             provider=cfg.name,
             subject=sub,

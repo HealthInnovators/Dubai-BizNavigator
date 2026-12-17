@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AuthorizationError, NotFoundError
 from app.core.logging import redact_sensitive_value
-from app.core.rbac import SystemRole
+from app.core.rbac import ORG_WIDE_WORKSPACE_READ_ROLES, SystemRole
 from app.core.security import compute_content_hash, is_near_duplicate
-from app.models.identity import OrganizationMember, Role, User
+from app.models.identity import Organization, OrganizationMember, Role, User
 from app.models.memory import (
     MemoryAuditLog,
     MemoryConsentRecord,
@@ -22,6 +22,8 @@ from app.models.memory import (
     MemoryRecordModel,
     OrganizationMemoryPolicy,
 )
+from app.models.workspace import Workspace, WorkspaceShare
+from app.repositories.workspace_repo import WorkspaceRepository
 
 
 class MemoryGovernanceRepository:
@@ -37,11 +39,14 @@ class MemoryGovernanceRepository:
             select(Role.name)
             .join(OrganizationMember, OrganizationMember.role_id == Role.id)
             .join(User, User.id == OrganizationMember.user_id)
+            .join(Organization, Organization.id == OrganizationMember.organization_id)
             .where(
                 OrganizationMember.tenant_id == self._tenant_id,
                 OrganizationMember.organization_id == self._tenant_id,
                 OrganizationMember.user_id == user_id,
                 User.is_active.is_(True),
+                User.tenant_id == self._tenant_id,
+                Organization.status == "active",
             )
         )
         role_name = (await self._session.execute(stmt)).scalar_one_or_none()
@@ -50,6 +55,25 @@ class MemoryGovernanceRepository:
                 "User no longer belongs to organization; long-term memory access revoked."
             )
         return str(role_name)
+
+    async def assert_workspace_access(
+        self,
+        *,
+        user_id: uuid.UUID,
+        role_name: str,
+        workspace_id: uuid.UUID | None,
+        write: bool = False,
+    ) -> None:
+        if workspace_id is None:
+            return
+        _, scope = await WorkspaceRepository(self._session, self._tenant_id).check_workspace_access(
+            workspace_id=workspace_id,
+            user_id=user_id,
+            role_name=role_name,
+            required_level="edit" if write else "view",
+        )
+        if scope == "shared_artifacts_only":
+            raise AuthorizationError("Artifact-only sharing does not authorize workspace memory.")
 
     async def get_or_create_org_policy(self) -> OrganizationMemoryPolicy:
         """Fetch organization memory governance policy or create defaults inside tenant RLS."""
@@ -340,6 +364,23 @@ class MemoryGovernanceRepository:
                     MemoryRecordModel.workspace_id.is_(None),
                 )
             )
+        shared = select(WorkspaceShare.workspace_id).where(
+            WorkspaceShare.tenant_id == self._tenant_id,
+            WorkspaceShare.shared_with_user_id == user_id,
+            WorkspaceShare.artifact_id.is_(None),
+            or_(WorkspaceShare.expires_at.is_(None), WorkspaceShare.expires_at > now),
+        )
+        accessible = select(Workspace.id).where(Workspace.tenant_id == self._tenant_id)
+        if role_name not in ORG_WIDE_WORKSPACE_READ_ROLES:
+            accessible = accessible.where(
+                or_(Workspace.owner_user_id == user_id, Workspace.id.in_(shared))
+            )
+        stmt = stmt.where(
+            or_(
+                MemoryRecordModel.workspace_id.is_(None),
+                MemoryRecordModel.workspace_id.in_(accessible),
+            )
+        )
         if category is not None:
             stmt = stmt.where(MemoryRecordModel.category == category)
 
@@ -394,6 +435,9 @@ class MemoryGovernanceRepository:
         }:
             raise AuthorizationError("Cannot modify another user's memory record.")
 
+        await self.assert_workspace_access(
+            user_id=user_id, role_name=role_name, workspace_id=rec.workspace_id, write=True
+        )
         rec.content_redacted = content_redacted
         rec.content_hash = compute_content_hash(content_redacted)
         rec.relevance_score = relevance_score
@@ -433,6 +477,9 @@ class MemoryGovernanceRepository:
         }:
             raise AuthorizationError("Cannot delete another user's memory record.")
 
+        await self.assert_workspace_access(
+            user_id=user_id, role_name=role_name, workspace_id=rec.workspace_id, write=True
+        )
         rec.deleted_at = datetime.now(UTC)
         await self._session.flush()
         await self.append_audit(

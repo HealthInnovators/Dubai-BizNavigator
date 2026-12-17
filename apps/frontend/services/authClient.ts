@@ -81,22 +81,32 @@ async function parseErrorMessage(response: Response): Promise<string> {
   return `Request failed with status ${response.status}`;
 }
 
+let refreshAttempt: { token: string; promise: Promise<TokenResponse | null> } | null = null;
+
 export async function refreshAccessToken(): Promise<TokenResponse | null> {
   const stored = getStoredTokens();
   if (!stored?.refreshToken) return null;
-
-  const response = await fetch(`${frontendEnv.apiBaseUrl}/api/v1/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: stored.refreshToken }),
-  });
-  if (!response.ok) {
-    clearStoredTokens();
-    return null;
-  }
-  const parsed = TokenResponseSchema.parse(await response.json());
-  saveStoredTokens(parsed);
-  return parsed;
+  const token = stored.refreshToken;
+  if (refreshAttempt?.token === token) return refreshAttempt.promise;
+  const promise = (async () => {
+    const response = await fetch(`${frontendEnv.apiBaseUrl}/api/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: token }),
+    });
+    if (getStoredTokens()?.refreshToken !== token) return null;
+    if (!response.ok) {
+      clearStoredTokens();
+      return null;
+    }
+    const parsed = TokenResponseSchema.parse(await response.json());
+    if (getStoredTokens()?.refreshToken !== token) return null;
+    saveStoredTokens(parsed);
+    return parsed;
+  })();
+  refreshAttempt = { token, promise };
+  try { return await promise; }
+  finally { if (refreshAttempt?.promise === promise) refreshAttempt = null; }
 }
 
 export async function authenticatedFetch(
@@ -262,11 +272,11 @@ export async function updateCurrentProfile(full_name: string): Promise<Authentic
   );
 }
 
-export async function switchOrganization(organization_id: string): Promise<TokenResponse> {
+export async function switchOrganization(organization_id: string, password?: string): Promise<TokenResponse> {
   const data = await requestJson(
     "/api/v1/auth/switch-organization",
     TokenResponseSchema,
-    { method: "POST", body: JSON.stringify({ organization_id }) },
+    { method: "POST", body: JSON.stringify({ organization_id, ...(password ? { password } : {}) }) },
     true
   );
   saveStoredTokens(data);

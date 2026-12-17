@@ -15,7 +15,7 @@ from app.api.v1.endpoints.auth import (
 from app.core.exceptions import AuthenticationError
 from app.core.rbac import PermissionCode, SystemRole
 from app.core.security import AuthContext, hash_one_time_token
-from app.integrations.email import DispatchedEmail
+from app.integrations.email import DispatchedEmail, dispatch_auth_email
 from app.repositories.identity_repo import IdentityRepository, MembershipLookup
 from app.schemas.auth import TokenResponse
 from app.schemas.organization import (
@@ -271,14 +271,15 @@ async def invite_member(
             details={"role": role_name},
         )
 
-    container.email_delivery.send_auth_email(
+    await dispatch_auth_email(
+        container.email_delivery,
         DispatchedEmail(
             recipient=inv.email,
             kind="organization_invitation",
             subject="You have been invited to Dubai BizNavigator",
             token=raw_token,
             tenant_id=str(auth.tenant_id),
-        )
+        ),
     )
     debug_tok = (
         raw_token

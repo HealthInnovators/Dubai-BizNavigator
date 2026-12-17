@@ -37,6 +37,10 @@ export default function RegisterPage() {
         ...(orgName.trim() ? { organization_name: orgName.trim() } : {}),
         ...(orgSlug.trim() ? { organization_slug: orgSlug.trim().toLowerCase() } : {}),
       });
+      if (!resp.email_verified) {
+        router.push(resp.verification_debug_token ? `/verify-email?token=${encodeURIComponent(resp.verification_debug_token)}` : "/verify-email");
+        return;
+      }
       await refreshPrincipal();
       if (resp.verification_debug_token) {
         router.push(`/verify-email?token=${encodeURIComponent(resp.verification_debug_token)}`);

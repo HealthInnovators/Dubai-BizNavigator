@@ -215,7 +215,10 @@ class Mem0MemoryService(MemoryPort):
 
         async with self._db.tenant_session(org_uuid) as sess:
             repo = MemoryGovernanceRepository(sess, org_uuid)
-            await repo.assert_active_membership(user_uuid)
+            role_name = await repo.assert_active_membership(user_uuid)
+            await repo.assert_workspace_access(
+                user_id=user_uuid, role_name=role_name, workspace_id=ws_uuid, write=True
+            )
             allowed, policy_retention, reason = await repo.check_write_allowed(
                 user_id=user_uuid,
                 category=resolved_category.value,
@@ -312,6 +315,9 @@ class Mem0MemoryService(MemoryPort):
         async with self._db.tenant_session(org_uuid) as sess:
             repo = MemoryGovernanceRepository(sess, org_uuid)
             role_name = await repo.assert_active_membership(user_uuid)
+            await repo.assert_workspace_access(
+                user_id=user_uuid, role_name=role_name, workspace_id=ws_uuid
+            )
             policy = await repo.get_or_create_org_policy()
             if not policy.memory_enabled:
                 return MemorySearchResult(records=[], backend_used="policy_disabled")

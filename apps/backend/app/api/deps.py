@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.core.auth_rate_limit import AuthRateLimiter
 from app.core.config import Settings
 from app.core.exceptions import AuthenticationError, AuthorizationError
 from app.core.oidc import ConfiguredOIDCVerifier
@@ -17,7 +18,7 @@ from app.core.security import AuthContext, decode_access_token
 from app.database.session import DatabaseManager
 from app.guardrails.nemo_adapter import NemoGuardrailsAdapter
 from app.guardrails.port import GuardrailsPort
-from app.integrations.email import InMemoryLoggingEmailDelivery
+from app.integrations.email import EmailDeliveryPort, build_email_delivery
 from app.integrations.registry import IntegrationRegistry
 from app.integrations.secrets import SecretsManagerPort, build_secrets_manager
 from app.integrations.storage import S3ObjectStorageService
@@ -47,7 +48,7 @@ class AppContainer:
     storage: S3ObjectStorageService
     memory_service: Mem0MemoryService
     guardrails: GuardrailsPort
-    email_delivery: InMemoryLoggingEmailDelivery
+    email_delivery: EmailDeliveryPort
     secrets_manager: SecretsManagerPort
     integration_registry: IntegrationRegistry
     oidc_verifier: ConfiguredOIDCVerifier
@@ -55,6 +56,7 @@ class AppContainer:
     event_bus: WorkflowEventBus
     execution_engine: AgentExecutionEngine
     execution_service: ExecutionService
+    auth_rate_limiter: AuthRateLimiter | None = None
 
 
 def build_container(
@@ -63,6 +65,7 @@ def build_container(
     checkpointer: object | None = None,
 ) -> AppContainer:
     """Assemble modular monolith components respecting inward dependencies."""
+    email_delivery = build_email_delivery(settings)
     database = DatabaseManager(settings)
     checkpointer_manager = PostgresCheckpointerManager(settings)
     authorized_checkpointer = AuthorizedCheckpointerService(
@@ -77,7 +80,6 @@ def build_container(
         database=database,
         metrics=observability.metrics,
     )
-    email_delivery = InMemoryLoggingEmailDelivery(capture_messages=settings.is_testing)
     secrets_manager = build_secrets_manager(settings)
     integration_registry = IntegrationRegistry(
         settings=settings,
@@ -154,6 +156,7 @@ async def get_auth_context(
             tenant_id=tenant_id,
             user_id=user_id,
             jti=claims.jti,
+            require_email_verified=container.settings.EMAIL_VERIFICATION_REQUIRED,
         )
         if resolved_role is None:
             raise AuthenticationError("Session is expired, revoked, or lacks membership.")
@@ -179,3 +182,12 @@ def require_permission(
         return auth
 
     return _guard
+
+
+async def enforce_auth_rate_limit(
+    request: Request, container: AppContainer = Depends(get_container)
+) -> None:
+    """Use ASGI peer; forwarded headers are never parsed here. Trust proxies at deployment."""
+    if container.auth_rate_limiter is None:
+        container.auth_rate_limiter = AuthRateLimiter(container.settings)
+    await container.auth_rate_limiter.check(request.client.host if request.client else "unknown")

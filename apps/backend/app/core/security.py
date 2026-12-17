@@ -130,7 +130,8 @@ def decode_access_token(token: str, settings: Settings) -> TokenClaims:
             token,
             settings.JWT_SECRET_KEY.get_secret_value(),
             algorithms=[settings.JWT_ALGORITHM],
+            options={"require": ["sub", "tenant_id", "jti", "iat", "exp"]},
         )
         return TokenClaims.model_validate(decoded)
-    except Exception as exc:
-        raise AuthenticationError(f"Invalid or expired access token: {exc}") from exc
+    except Exception:
+        raise AuthenticationError("Invalid or expired access token.") from None

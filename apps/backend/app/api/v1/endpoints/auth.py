@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request, status
 
-from app.api.deps import AppContainer, get_auth_context, get_container
+from app.api.deps import AppContainer, enforce_auth_rate_limit, get_auth_context, get_container
 from app.core.exceptions import AuthenticationError, NotFoundError
 from app.core.rbac import SystemRole, get_permissions_for_role
 from app.core.security import (
@@ -17,8 +18,9 @@ from app.core.security import (
     hash_one_time_token,
     hash_password,
     parse_tenant_refresh_token,
+    verify_password,
 )
-from app.integrations.email import DispatchedEmail
+from app.integrations.email import DispatchedEmail, dispatch_auth_email
 from app.repositories.identity_repo import IdentityRepository, MembershipLookup
 from app.schemas.auth import (
     AuthenticatedPrincipalResponse,
@@ -39,7 +41,9 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+router = APIRouter(
+    prefix="/auth", tags=["Authentication"], dependencies=[Depends(enforce_auth_rate_limit)]
+)
 
 
 def _extract_client_meta(request: Request) -> tuple[str | None, str | None]:
@@ -110,7 +114,7 @@ async def _issue_session_and_tokens(
         user_id=user_id,
         role=role_name,
         email_verified=email_verified,
-        organizations=_to_org_summaries(memberships),
+        organizations=_to_org_summaries([m for m in memberships if m.tenant_id == tenant_id]),
         verification_debug_token=debug_token,
     )
 
@@ -177,14 +181,15 @@ async def register_organization(
             ip_address=ip,
         )
 
-    container.email_delivery.send_auth_email(
+    await dispatch_auth_email(
+        container.email_delivery,
         DispatchedEmail(
             recipient=user.email,
             kind="email_verification",
             subject="Verify your Dubai BizNavigator email address",
             token=raw_verify_token,
             tenant_id=str(org.id),
-        )
+        ),
     )
     return token_resp
 
@@ -194,7 +199,7 @@ async def verify_email(
     payload: VerifyEmailRequest,
     container: AppContainer = Depends(get_container),
 ) -> AuthMessageResponse:
-    """Redeem single-use verification token and mark email verified across memberships."""
+    """Redeem a single-use verification token for its bound tenant-local account."""
     token_hash = hash_one_time_token(payload.token.strip())
     async with container.database.system_session() as lookup_sess:
         lookup = await IdentityRepository(lookup_sess).lookup_email_token(token_hash)
@@ -215,18 +220,6 @@ async def verify_email(
             resource_type="user",
             resource_id=str(user.id),
         )
-        email = user.email
-
-    async with container.database.system_session() as lookup_sess:
-        memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
-
-    for m in memberships:
-        if m.tenant_id != lookup.tenant_id:
-            async with container.database.tenant_session(m.tenant_id) as sync_sess:
-                await IdentityRepository(sync_sess).mark_email_verified_for_tenant(
-                    tenant_id=m.tenant_id,
-                    email=email,
-                )
 
     return AuthMessageResponse(message="Email address verified successfully.")
 
@@ -250,7 +243,7 @@ async def resend_verification(
     )
     if target is None:
         return AuthMessageResponse(
-            message="If an active account matches that email, a verification link has been sent."
+            message="If an eligible account exists, the verification request will be processed. Email delivery is not guaranteed."
         )
 
     debug_tok: str | None = None
@@ -265,17 +258,18 @@ async def resend_verification(
         if container.settings.EXPOSE_AUTH_DEBUG_TOKENS and not container.settings.is_production:
             debug_tok = raw_tok
 
-    container.email_delivery.send_auth_email(
+    await dispatch_auth_email(
+        container.email_delivery,
         DispatchedEmail(
             recipient=payload.email.lower().strip(),
             kind="email_verification",
             subject="Verify your Dubai BizNavigator email address",
             token=raw_tok,
             tenant_id=str(target.tenant_id),
-        )
+        ),
     )
     return AuthMessageResponse(
-        message="If an active account matches that email, a verification link has been sent.",
+        message="If an eligible account exists, the verification request will be processed. Email delivery is not guaranteed.",
         debug_token=debug_tok,
     )
 
@@ -404,7 +398,9 @@ async def refresh_session(
 
     async with container.database.system_session() as lookup_sess:
         memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(user.email)
-    token_resp.organizations = _to_org_summaries(memberships)
+    token_resp.organizations = _to_org_summaries(
+        [m for m in memberships if m.tenant_id == tenant_id]
+    )
     return token_resp
 
 
@@ -423,8 +419,10 @@ async def switch_organization(
             tenant_id=auth.tenant_id,
             user_id=auth.user_id,
         )
-        if current_user is None:
-            raise AuthenticationError("Authenticated user no longer exists.")
+        if current_user is None or not current_user.email_verified:
+            raise AuthenticationError(
+                "Verified email ownership is required to switch organizations."
+            )
         email = current_user.email
 
     async with container.database.system_session() as lookup_sess:
@@ -446,6 +444,17 @@ async def switch_organization(
         if user_role is None:
             raise AuthenticationError("Membership in target organization is inactive.")
         target_user, role_name = user_role
+        if (
+            not target_user.email_verified
+            or target_user.email.lower().strip() != email.lower().strip()
+        ):
+            raise AuthenticationError(
+                "Target identity association requires verified matching ownership."
+            )
+        if not payload.password or not await asyncio.to_thread(
+            verify_password, payload.password, target_user.password_hash
+        ):
+            raise AuthenticationError("Target account reauthentication is required.")
         token_resp = await _issue_session_and_tokens(
             repo=repo,
             container=container,
@@ -487,7 +496,7 @@ async def request_password_reset(
     )
     if target is None:
         return AuthMessageResponse(
-            message="If an account exists for that email, a password reset link has been sent."
+            message="If an eligible account exists, the recovery request will be processed. Email delivery is not guaranteed."
         )
 
     debug_tok: str | None = None
@@ -509,17 +518,18 @@ async def request_password_reset(
         if container.settings.EXPOSE_AUTH_DEBUG_TOKENS and not container.settings.is_production:
             debug_tok = raw_tok
 
-    container.email_delivery.send_auth_email(
+    await dispatch_auth_email(
+        container.email_delivery,
         DispatchedEmail(
             recipient=payload.email.lower().strip(),
             kind="password_reset",
             subject="Reset your Dubai BizNavigator password",
             token=raw_tok,
             tenant_id=str(target.tenant_id),
-        )
+        ),
     )
     return AuthMessageResponse(
-        message="If an account exists for that email, a password reset link has been sent.",
+        message="If an eligible account exists, the recovery request will be processed. Email delivery is not guaranteed.",
         debug_token=debug_tok,
     )
 
@@ -553,19 +563,6 @@ async def confirm_password_reset(
             resource_id=str(user.id),
             details={"sessions_revoked": revoked_count},
         )
-        email = user.email
-
-    async with container.database.system_session() as lookup_sess:
-        memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
-
-    for m in memberships:
-        if m.tenant_id != lookup.tenant_id:
-            async with container.database.tenant_session(m.tenant_id) as sync_sess:
-                await IdentityRepository(sync_sess).sync_password_and_revoke_for_tenant(
-                    tenant_id=m.tenant_id,
-                    email=email,
-                    new_password_hash=new_pw_hash,
-                )
 
     return AuthMessageResponse(
         message="Password updated successfully. Existing sessions have been revoked."
@@ -692,7 +689,7 @@ async def get_current_principal(
         full_name=full_name,
         email_verified=email_verified,
         permissions=perms,
-        organizations=_to_org_summaries(memberships),
+        organizations=_to_org_summaries([m for m in memberships if m.tenant_id == auth.tenant_id]),
     )
 
 
@@ -733,7 +730,7 @@ async def update_profile(
         full_name=full_name,
         email_verified=email_verified,
         permissions=sorted(p.value for p in get_permissions_for_role(auth.role)),
-        organizations=_to_org_summaries(memberships),
+        organizations=_to_org_summaries([m for m in memberships if m.tenant_id == auth.tenant_id]),
     )
 
 
@@ -763,7 +760,8 @@ async def oidc_callback(
 ) -> TokenResponse:
     """Authenticate or provision an organization user via a signed OIDC ID token."""
     ua, ip = _extract_client_meta(request)
-    claims = container.oidc_verifier.verify_id_token(
+    claims = await asyncio.to_thread(
+        container.oidc_verifier.verify_id_token,
         provider_name=provider,
         id_token=payload.id_token,
     )
@@ -774,13 +772,29 @@ async def oidc_callback(
             provider=claims.provider,
             subject=claims.subject,
         )
-        memberships = await lookup_repo.lookup_memberships_by_email(claims.email)
+        if existing_link is None and claims.email_verified is not True:
+            raise AuthenticationError("OIDC account linking requires verified email ownership.")
+        memberships = (
+            await lookup_repo.lookup_memberships_by_email(claims.email)
+            if claims.email_verified is True
+            else []
+        )
 
     active_memberships = [m for m in memberships if m.is_active]
+    if existing_link is None and active_memberships:
+        raise AuthenticationError(
+            "Existing local accounts require explicit authenticated provider linking."
+        )
     target_tenant_id: uuid.UUID | None = None
     target_user_id: uuid.UUID | None = None
 
-    if payload.organization_id is not None:
+    if existing_link is not None and payload.organization_id not in (None, existing_link.tenant_id):
+        raise AuthenticationError("OIDC subject is already bound to another organization.")
+
+    if existing_link is not None:
+        target_tenant_id = existing_link.tenant_id
+        target_user_id = existing_link.user_id
+    elif payload.organization_id is not None:
         matched = next(
             (m for m in active_memberships if m.tenant_id == payload.organization_id),
             None,
@@ -789,9 +803,6 @@ async def oidc_callback(
             raise AuthenticationError("OIDC identity does not belong to target organization.")
         target_tenant_id = matched.tenant_id
         target_user_id = matched.user_id
-    elif existing_link is not None:
-        target_tenant_id = existing_link.tenant_id
-        target_user_id = existing_link.user_id
     elif active_memberships:
         target_tenant_id = active_memberships[0].tenant_id
         target_user_id = active_memberships[0].user_id
@@ -806,6 +817,8 @@ async def oidc_callback(
             if user_role is None:
                 raise AuthenticationError("OIDC user lacks active organization membership.")
             user, role_name = user_role
+            if existing_link is None and user.email.lower().strip() != claims.email:
+                raise AuthenticationError("OIDC account association changed; sign in again.")
             await repo.link_oidc_identity(
                 tenant_id=target_tenant_id,
                 user_id=user.id,
@@ -814,7 +827,7 @@ async def oidc_callback(
                 email=claims.email,
                 claims_json=claims.raw_claims,
             )
-            if claims.email_verified:
+            if claims.email_verified is True and user.email.lower().strip() == claims.email:
                 await repo.mark_email_verified_for_tenant(
                     tenant_id=target_tenant_id,
                     email=claims.email,
@@ -825,7 +838,7 @@ async def oidc_callback(
                 tenant_id=target_tenant_id,
                 user_id=user.id,
                 role_name=role_name,
-                email_verified=bool(user.email_verified or claims.email_verified),
+                email_verified=bool(user.email_verified),
                 memberships=active_memberships,
                 user_agent=ua,
                 ip_address=ip,

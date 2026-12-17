@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import hashlib
+import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Header, Request
 from sqlalchemy import select
 
 from app.api.deps import AppContainer, get_container, require_permission
+from app.core.exceptions import AuthorizationError, ValidationError
 from app.core.rbac import PermissionCode
 from app.core.security import AuthContext
 from app.integrations.framework import validate_uuid4_idempotency_key
 from app.integrations.metadata import IntegrationHealthSnapshot, ProviderAvailabilityRecord
 from app.integrations.webhooks import IntegrationWebhookProcessor
 from app.models.integrations import IntegrationWebhookEvent
+from app.repositories.workspace_repo import WorkspaceRepository
 from app.schemas.integrations import (
     ExecuteIntegrationRequest,
     ExecuteIntegrationResponse,
@@ -39,7 +43,7 @@ async def list_registered_integrations(
 @router.get("/webhooks/events", response_model=list[WebhookEventSummary])
 async def list_webhook_events(
     provider_key: str | None = None,
-    auth: AuthContext = Depends(require_permission(PermissionCode.COMPLIANCE_REVIEW)),
+    auth: AuthContext = Depends(require_permission(PermissionCode.PLATFORM_MANAGE)),
     container: AppContainer = Depends(get_container),
 ) -> list[WebhookEventSummary]:
     """Inspect audited webhook delivery logs cleanly."""
@@ -122,10 +126,42 @@ async def execute_integration_connector(
     container: AppContainer = Depends(get_container),
 ) -> ExecuteIntegrationResponse:
     """Execute a validated provider operation cleanly or receive manual portal fallback guide."""
-    _ = auth
     conn = container.integration_registry.get_connector(provider_key)
     idem_key = validate_uuid4_idempotency_key(payload.idempotency_key)
-    result = await conn.execute(payload.payload, idempotency_key=idem_key)
+    data = dict(payload.payload)
+    if provider_key == "corporate_banking":
+        raise AuthorizationError(
+            "Banking execution requires a checkpoint-bound approval path; generic dispatch is unavailable."
+        )
+    if (
+        provider_key == "email_notifications"
+        and data.get("kind", "compliance_reminder") != "compliance_reminder"
+    ):
+        raise AuthorizationError("Authentication email requires an account lifecycle operation.")
+    if "tenant_id" in data and str(data["tenant_id"]) != str(auth.tenant_id):
+        raise AuthorizationError("Integration tenant scope does not match authentication.")
+    if "tenant_id" in conn.request_model.model_fields:
+        data["tenant_id"] = str(auth.tenant_id)
+    if "workspace_id" in data:
+        try:
+            workspace_id = uuid.UUID(str(data["workspace_id"]))
+        except ValueError:
+            raise ValidationError("A valid authorized workspace is required.") from None
+        async with container.database.tenant_session(auth.tenant_id) as session:
+            await WorkspaceRepository(session, auth.tenant_id).check_workspace_access(
+                workspace_id=workspace_id,
+                user_id=auth.user_id,
+                role_name=auth.role,
+                required_level="edit",
+            )
+    # Namespace the connector's process-local cache/remote request key by authenticated tenant.
+    scoped_key = str(
+        uuid.UUID(
+            bytes=hashlib.sha256((str(auth.tenant_id) + ":" + idem_key).encode()).digest()[:16],
+            version=4,
+        )
+    )
+    result = await conn.execute(data, idempotency_key=scoped_key)
     return ExecuteIntegrationResponse(
         provider_key=provider_key,
         environment=container.settings.INTEGRATION_ENVIRONMENT,

@@ -51,6 +51,7 @@ class DatabaseManager:
                     {"tid": str(tenant_id)},
                 )
                 yield session
+                await session.flush()
                 # On normal exit (no exception), explicitly clear transaction-local tenant
                 # before COMMIT; on exception, `session.begin()` rolls back `SET LOCAL`.
                 await session.execute(text("SELECT set_config('app.current_tenant_id', '', true)"))

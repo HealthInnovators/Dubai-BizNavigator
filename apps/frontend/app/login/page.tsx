@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { FoundationShell } from "@/components/layout/FoundationShell";
 import { Alert } from "@/components/ui/alert";
@@ -15,7 +14,6 @@ import { listOidcProviders, loginWithPassword } from "@/services/authClient";
 import type { OIDCProviderInfo } from "@/types/auth";
 
 export default function LoginPage() {
-  const router = useRouter();
   const { refreshPrincipal } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -26,6 +24,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    setOrganizationId(new URLSearchParams(window.location.search).get("organization_id") ?? "");
     void listOidcProviders()
       .then(setProviders)
       .catch(() => setProviders([]));
@@ -42,7 +41,7 @@ export default function LoginPage() {
         ...(organizationId.trim() ? { organization_id: organizationId.trim() } : {}),
       });
       await refreshPrincipal();
-      router.push("/organization");
+      window.location.assign("/organization");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
