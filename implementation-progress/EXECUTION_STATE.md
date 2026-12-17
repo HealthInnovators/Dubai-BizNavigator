@@ -1,4 +1,32 @@
-## Current checkpoint - Step 25C authorized local Git checkpoint
+## Current checkpoint - Step 25I authorized local Git checkpoint
+
+Steps 25D-25H.1 implementation and review completed. Final implementation verdict: WORKFLOW RECOVERY PARTIALLY COMPLETE. The user explicitly authorizes exactly one local commit of the reviewed 25-file inventory on dev, with subject `feat(workflows): add guarded diagnostic dispatch and SSE reconnection`, directly following parent checkpoint 43f61cc32f16338fe5305d657760d39ed9598e3c. The new commit hash does not yet exist and is intentionally not recorded. Git history and terminal output will record the outcome; no additional documentation commit is authorized.
+
+Preserved verification: 347 distinct selected backend passes (218 preserved regression, 59 recovery and 70 persistence), 29 frontend passes, 376 total selected completed cases. Only 158 cases were rerun during Step 25H.1 finalization; none are rerun during Step 25I. Final selected runs reported zero failures, skips, errors and timeouts, with zero outbound attempts in selected backend guard outputs. All 47 recovery evidence records remain parseable, including the REC-02 failing reproduction. The previous committed 72-record persistence archive remains unchanged. REC-01 and REC-02 are corrected and regression-tested within their documented boundaries. Python syntax/Ruff lint/format passed for 11 files, scoped mypy for 10 application files and full mypy for 154 application files. Executable frontend TypeScript and ESLint verification remain unavailable. No dependency or migration changes; no migration applied.
+
+Step 25I verified the exact 13-modification/12-addition inventory and source fingerprints, inspected raw/decoded evidence, and checked all tracked and untracked text for confidentiality and trailing whitespace. No actual credentials or unnecessary account-specific paths were found; known existing local defaults and synthetic configuration-security fixtures are intentional. No sanitization or whitespace correction was needed. Only this authorized execution-state update was made during Step 25I; application source and execution evidence remain unchanged.
+
+Issue classifications remain REM-03 PARTIALLY RESOLVED; REM-08 IMPLEMENTED - LIVE VERIFICATION PENDING; REM-10 PARTIALLY RESOLVED; relevant REM-14 tenant scope and REM-20 recovery/performance scope PARTIALLY RESOLVED. These scoped findings do not resolve their entire issue areas.
+
+General automatic recovery remains unfinished. Company-setup redispatch and durable execution inputs, expired-owner takeover, crashed-worker recovery, native checkpoint-write and external-side-effect fencing/idempotency, graph/job reconciliation, native SDK checkpoint-table RLS and persistent LangGraph recovery remain outstanding. Live PostgreSQL transactions/locking/RLS, multi-worker execution, cross-process delivery and actual process restart remain unverified. Browser integration, TypeScript/ESLint, persistent browser cursors, retention policy and performance remain pending. No exactly-once or production-readiness claim. Earlier live model/Langfuse/Mem0 and full backend integration limitations remain preserved.
+
+Work exclusively on dev; main remains 184a9c620d86e4728a06d1975aa96d6a49e4db68. No push, merge, deployment, services, migration execution or further recovery implementation. Stop after Step 25I. Steps 26-30 (Authentication, email and tenant isolation) require separate authorization; unresolved workflow recovery carries into later LangGraph/infrastructure integration phases. Historical checkpoints below are preserved.
+
+## Current checkpoint ? Step 25H.1 finalization
+
+WORKFLOW RECOVERY PARTIALLY COMPLETE. Interrupted state/evidence recovered; Steps 25D?25G were not restarted. Independent review corrected REC-02 historical-pause replay truncation and retained REC-01 checkpoint-claim protection. Final selected distinct inventory: 347 backend + 29 frontend = 376 passing cases; 158 rerun during finalization, other 218 preserved from the interrupted batch. Original 369-case result confirmed at its earlier checkpoint; repeated runs not added. Evidence has 47 records including one context/fingerprint record. Syntax/Ruff/format pass for 11 Python files; scoped mypy 10, full mypy 154 application files pass. TypeScript/ESLint unavailable; no install or browser test. No new migration; existing migration offline SQL/ancestry tests pass and no migration applied.
+
+Step 25D architecture complete; 25E restricted first diagnostic dispatch complete offline; 25F read-only assessment, locked checkpoint claims and fail-closed deployment startup complete offline; 25G bounded SSE reconnect/drained-journal correction complete offline; 25H focused verification and reports complete, final inventory/confidentiality/cleanup recorded in STEP_25H_RECOVERY_REGRESSION_AND_REVIEW.md. Worker requires explicit workflow_dispatch task and tenant UUID; polling defaults to 5 seconds, bounded 1?60. No company-setup or expired-running automatic replay.
+
+REM-03 PARTIALLY RESOLVED; REM-08 IMPLEMENTED ? LIVE VERIFICATION PENDING; REM-10 PARTIALLY RESOLVED; relevant REM-14 and REM-20 remain partial. Company-setup queued redispatch lacks an approved immutable durable execution-input contract. Expired-owner takeover, crashed-worker execution recovery and automatic external-side-effect replay remain unsupported. Metadata leases fence job/event transactions, not native SDK checkpoint writes or in-flight external actions. Graph/job updates are separate transactions; graph/job reconciliation and persistent LangGraph restart recovery remain unverified. Native SDK checkpoint tables have no verified tenant RLS/transaction context. Live PostgreSQL transactions, locking, RLS, multi-worker execution, cross-process delivery and actual process restart were not tested. Browser behavior, executable TypeScript/ESLint checks, cursor storage across reload, retention policy and performance/RPO/RTO remain pending. No exactly-once or production-readiness claim. Historical Langfuse exit-1 and timeout causes remain unknown; live model quality, Langfuse delivery, persistent Mem0 behavior and full backend integration remain unverified.
+
+Branch dev / HEAD 43f61cc32f16338fe5305d657760d39ed9598e3c; main unchanged at 184a9c620d86e4728a06d1975aa96d6a49e4db68; index empty. No staging, commits, push, infrastructure/service startup or deployment. Stop after Step 25H.1; Step 25I and Steps 26?30 require explicit authorization. Historical checkpoints and per-command evidence follow.
+
+## Current checkpoint - Steps 25D-25H authorized
+
+Step 25D.1 complete: clean dev 43f61cc32f16338fe5305d657760d39ed9598e3c, main unchanged, empty index. Steps 25D.2-25D.5 analysis complete: safe queued diagnostic dispatch can use existing references; company-setup intake reconstruction and expired-owner takeover remain blocked. Selected opt-in single-tenant worker task, bounded row-lock claims, no privileged cross-tenant discovery or schema changes. Read-only recovery assessment and bounded frontend reconnection proceed independently. See STEP_25D_DURABLE_DISPATCH_ARCHITECTURE.md. No services/workers started, no migrations applied, no staging/commit/push authorized.
+
+## Prior checkpoint - Step 25C authorized local Git checkpoint
 
 Steps 21-25B implementation checkpoint completed with final verdict WORKFLOW PERSISTENCE PARTIALLY COMPLETE. The user explicitly authorized one local 33-file commit on dev, with subject `feat(workflows): persist job metadata and replayable SSE events`, directly following fe5f271c84e403bcc5fc4bc84249f4f08a248a92. Stage only the approved 18 modifications and 15 additions, verify the index and whitespace, then create exactly one commit without bypassing hooks. The new hash does not yet exist and is intentionally not recorded; terminal output and Git history provide the final outcome. No additional checkpoint documentation commit is authorized.
 
@@ -403,3 +431,101 @@ Steps 21-25 command completed: -m mypy app/workflows/engine.py; exit 0; 4.547 s.
 Steps 21-25 command completed: -m mypy app; exit 0; 2.703 s. Evidence appended to WORKFLOW_PERSISTENCE_EXECUTION_EVIDENCE.jsonl.
 
 Steps 25A-25B complete: final ledger 288 distinct backend passes (218 prior-inventory rerun in original batch + 70 current workflow tests), 7 separate Node passes; successful final syntax/Ruff/format and full mypy 153 files. Final confidentiality/whitespace review includes untracked files and decoded JSON. Cleanup complete; exact inventory 33 files (18 modified/15 new), recorded in STEP_25B_WORKFLOW_PERSISTENCE_PRE_COMMIT_REVIEW.md. dev/HEAD/main unchanged; index empty; no staging/commit/push. Verdict WORKFLOW PERSISTENCE PARTIALLY COMPLETE. Live PostgreSQL/RLS/restart/browser verification and automatic queued/crashed recovery remain pending. STOP before staging, committing or Step 26.
+
+Steps 25D-25H command completed: -m ruff check app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py tests/unit/test_workflow_recovery.py --fix; exit 1; 0.203 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff format app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py tests/unit/test_workflow_recovery.py; exit 0; 0.188 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_recovery.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 12.5 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: frontend-tests; exit 0; 0.516 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m mypy app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py; exit 0; 15.047 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Step 25E implementation and initial contracts complete: never-claimed diagnostic-only tenant dispatch; current membership/RBAC/workspace authorization; bounded SKIP LOCKED discovery and shared API claim guard. Company-setup durable inputs remain blocked; no schema/deployment command changes. Step 25F implementation complete pending final verification: read-only graph/job assessment, atomic expected-checkpoint approval claim and production fail-closed startup. Step 25G initial tests pass: bounded four-retry reconnect, abort/unmount/deadline, cursor/dedup and terminal auth handling; no persistent browser storage or destructive retention. Initial backend recovery tests 48/48 exit 0/12.500 s; frontend combined 27/27 exit 0/0.516 s; static correction/review continues. No live SQL/worker/browser claims.
+
+Steps 25D-25H command completed: -m ruff format app/workflows/recovery.py app/workflows/engine.py tests/unit/test_workflow_recovery.py; exit 0; 0.172 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff check app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py tests/unit/test_workflow_recovery.py; exit 0; 0.14 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_recovery.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 9.11 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_persistence.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 8.531 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff format tests/unit/test_workflow_recovery.py; exit 0; 0.156 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff check tests/unit/test_workflow_recovery.py; exit 0; 0.141 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_recovery.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 7.891 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_langfuse_sync_security.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 6.421 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_evaluation_runtime.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 7.297 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_observability_runtime.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 4.86 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_observability.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 4.641 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/integration/test_langfuse_evaluation_50_plus.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 8.437 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_mem0_initialization.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 1.719 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_mem0_privacy_and_tools.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 3.454 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_agents_individual.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 3.562 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_corporate_banking_engine.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 0.906 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_execution_engine.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 5.094 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_integration_framework.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 4.031 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_multi_agent_architecture.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 5.453 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_regulatory_research_and_citations.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 3.688 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_config.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 1.532 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_cors.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 6.125 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_config_security_regressions.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 8.313 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: frontend-tests; exit 0; 0.407 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m py_compile app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.172 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff check app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.141 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff format --check app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.125 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m mypy app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py; exit 0; 9.016 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m mypy app; exit 0; 11.375 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Step 25H targeted/regression execution complete: new recovery tests54, prior workflow70 and other218 all passed sequentially; frontend27 passed. Counts will be reconciled from saved distinct IDs. Final syntax/Ruff/format, scoped/full mypy passed; no schema/migration modifications. Existing offline migration checks are included in the 70-case file. Frontend TypeScript/ESLint binaries unavailable; no install. Final architecture/safety review and reports remain, no live infrastructure verification.
+
+Steps 25D-25H command completed: frontend-tests; exit 1; 0.562 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: frontend-tests; exit 0; 0.297 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff format app/services/execution_service.py app/api/v1/endpoints/stream.py tests/unit/test_workflow_recovery.py; exit 0; 0.172 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_recovery.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 13.516 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: .tmp_recovery_entry.py pytest tests/unit/test_workflow_persistence.py -vv -o addopts= -p pytest_asyncio.plugin --basetemp=.tmp_recovery_cases -o cache_dir=.tmp_recovery_cache; exit 0; 33.844 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m py_compile app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.25 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff check app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.203 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m ruff format --check app/agents/orchestrator.py app/api/v1/endpoints/stream.py app/api/v1/endpoints/workflows.py app/core/config.py app/main.py app/repositories/workflow_repo.py app/services/execution_service.py app/workers/runner.py app/workflows/engine.py app/workflows/recovery.py tests/unit/test_workflow_recovery.py; exit 0; 0.156 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m mypy app/repositories/workflow_repo.py app/workflows/engine.py app/workflows/recovery.py app/services/execution_service.py app/workers/runner.py app/core/config.py app/agents/orchestrator.py app/main.py app/api/v1/endpoints/workflows.py app/api/v1/endpoints/stream.py; exit 0; 19.218 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -m mypy app; exit 0; 4.781 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: -c from pathlib import Path; print('Frontend installed tsc:',Path('../frontend/node_modules/.bin/tsc.cmd').exists()); print('Frontend installed eslint:',Path('../frontend/node_modules/.bin/eslint.cmd').exists()); print('Source API consumers inspected: FoundationConsole and agent-workspace page; no dependency install.'); exit 0; 0.078 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Steps 25D-25H command completed: frontend-tests; exit 0; 0.312 s. Evidence appended to WORKFLOW_RECOVERY_EXECUTION_EVIDENCE.jsonl.
+
+Step 25H.1 final review complete: 25 pending files (13 modified/12 new), empty index and unchanged Git pointers. All 47 recovery records parse; original 72 historical records preserved. Raw/decoded confidentiality and tracked/untracked whitespace review passed; only known local defaults/synthetic fixture URL candidates. Four temporary task roots/135 entries removed after preserving runner source. No staging/commit/push or further phase started. See final Step 25H review for exact inventory and limitations.

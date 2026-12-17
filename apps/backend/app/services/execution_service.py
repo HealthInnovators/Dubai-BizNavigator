@@ -15,6 +15,7 @@ from app.schemas.common import (
 )
 from app.workflows.engine import AgentExecutionEngine, WorkflowJobState
 from app.workflows.events import WorkflowEventBus
+from app.workflows.recovery import assess_recovery
 
 
 class ExecutionService:
@@ -89,6 +90,32 @@ class ExecutionService:
             result.append(self._to_response(state))
         return result
 
+    async def recovery_assessment(
+        self, *, tenant_id: str, job_id: str, user_id: str, user_role: str
+    ) -> dict[str, Any]:
+        await self._authorize(tenant_id, job_id, user_id, user_role)
+        repository = self._engine.repository
+        if repository is None:
+            raise AuthorizationError("Recovery assessment requires durable persistence.")
+        row, now = await repository.recovery_snapshot(tenant_id, job_id)
+        if row.workflow_type == "foundation_diagnostic":
+            return assess_recovery(row, now)
+        if not self._engine._durable_checkpointer_ready:
+            return {
+                "job_id": job_id,
+                "status": row.status,
+                "automatic_resume": False,
+                "action": "manual_review",
+                "reason": "durable_checkpointer_unavailable",
+            }
+        graph = await self._engine.orchestrator.get_state(
+            tenant_id=tenant_id, session_id=row.session_id
+        )
+        reference = await self._engine.orchestrator.recovery_reference(
+            tenant_id=tenant_id, session_id=row.session_id
+        )
+        return assess_recovery(row, now, graph=graph, reference=reference)
+
     async def validate_event_cursor(
         self, *, tenant_id: str, job_id: str, cursor: str | None
     ) -> None:
@@ -116,6 +143,25 @@ class ExecutionService:
             after_event_id=after_event_id,
         ):
             yield event
+
+    async def drained_stream_status(
+        self,
+        *,
+        tenant_id: str,
+        job_id: str,
+        cursor: str | None,
+        user_id: str,
+        user_role: str,
+    ) -> str | None:
+        """Confirm a paused/terminal journal is exhausted at this cursor, not just rotated."""
+        await self._authorize(tenant_id, job_id, user_id, user_role)
+        repository = self._engine.repository
+        if repository is None:
+            return None
+        events, status = await repository.page(tenant_id, job_id, cursor, limit=1)
+        if not events and status in {"completed", "failed", "cancelled", "awaiting_hitl"}:
+            return status
+        return None
 
     async def _authorize_session(
         self,

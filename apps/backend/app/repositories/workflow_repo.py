@@ -12,8 +12,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AuthorizationError, ConflictError, NotFoundError, ValidationError
+from app.core.rbac import PermissionCode, has_permission
 from app.database.session import DatabaseManager
 from app.models.agent_execution import AgentSession
+from app.models.identity import Organization, OrganizationMember, Role, User
 from app.models.workflow_job import WorkflowJobEvent, WorkflowJobModel
 from app.observability.redaction import build_allowlisted_metadata
 from app.repositories.workspace_repo import WorkspaceRepository
@@ -30,7 +32,7 @@ SAFE_MESSAGES = {
     JobStatus.RUNNING: "Workflow execution in progress.",
     JobStatus.AWAITING_HITL: "Human authorization required before continuing.",
     JobStatus.COMPLETED: "Workflow execution completed.",
-    JobStatus.FAILED: "Workflow execution interrupted or failed; checkpoint retained for review.",
+    JobStatus.FAILED: "Workflow execution interrupted or failed; recovery review required.",
     JobStatus.CANCELLED: "Workflow execution cancelled.",
 }
 
@@ -221,18 +223,135 @@ class WorkflowRepository:
                 raise AuthorizationError("Artifact-only access does not authorize workflow state.")
             return row
 
-    async def claim(self, tenant_id: str, job_id: str, owner: str, *, resume: bool = False) -> None:
+    async def claim(
+        self,
+        tenant_id: str,
+        job_id: str,
+        owner: str,
+        *,
+        resume: bool = False,
+        expected_checkpoint_id: str | None = None,
+    ) -> None:
         tenant = uuid.UUID(tenant_id)
         async with self.database.tenant_session(tenant) as session:
             row = await self._row(session, tenant, job_id, lock=True)
-            expected = JobStatus.AWAITING_HITL if resume else JobStatus.QUEUED
-            if row.status != expected or row.owner_token or row.cancel_requested:
-                raise ConflictError("Workflow cannot be claimed in its current state.")
+            self._validate_claim(row, resume=resume)
+            if resume and (
+                not expected_checkpoint_id or row.checkpoint_id != expected_checkpoint_id
+            ):
+                raise ConflictError("Checkpoint changed before approval ownership was acquired.")
             now = (await session.execute(select(func.now()))).scalar_one()
-            row.status = JobStatus.RUNNING
-            row.owner_token = owner
-            row.lease_expires_at = now + timedelta(seconds=60)
+            self._claim_locked(row, owner, now, resume=resume)
             await session.flush()
+
+    @staticmethod
+    def _validate_claim(row: WorkflowJobModel, *, resume: bool = False) -> None:
+        expected = JobStatus.AWAITING_HITL if resume else JobStatus.QUEUED
+        if row.status != expected or row.owner_token or row.cancel_requested or row.error_message:
+            raise ConflictError("Workflow cannot be claimed in its current state.")
+
+    @staticmethod
+    def _claim_locked(row: WorkflowJobModel, owner: str, now: Any, *, resume: bool = False) -> None:
+        WorkflowRepository._validate_claim(row, resume=resume)
+        row.status = JobStatus.RUNNING
+        row.owner_token = owner
+        row.lease_expires_at = now + timedelta(seconds=60)
+
+    async def claim_next_diagnostic(self, tenant_id: str, owner: str) -> WorkflowJobModel | None:
+        """Claim first execution only; no tenant discovery, setup reconstruction or takeover."""
+        tenant = uuid.UUID(tenant_id)
+        async with self.database.tenant_session(tenant) as session:
+            candidates = (
+                await session.execute(
+                    select(WorkflowJobModel)
+                    .where(
+                        WorkflowJobModel.tenant_id == tenant,
+                        WorkflowJobModel.public_job_id.is_not(None),
+                        WorkflowJobModel.workflow_type == "foundation_diagnostic",
+                        WorkflowJobModel.status == JobStatus.QUEUED,
+                        WorkflowJobModel.owner_token.is_(None),
+                        WorkflowJobModel.cancel_requested.is_(False),
+                        WorkflowJobModel.error_message.is_(None),
+                    )
+                    .order_by(WorkflowJobModel.created_at, WorkflowJobModel.id)
+                    .limit(10)
+                    .with_for_update(skip_locked=True, of=WorkflowJobModel)
+                )
+            ).scalars()
+            for row in candidates:
+                if not await self._diagnostic_references_authorized(session, tenant, row):
+                    # Fixed classification, not a terminal state or raw exception payload.
+                    row.error_message = "dispatch_reference_review_required"
+                    continue
+                now = (await session.execute(select(func.now()))).scalar_one()
+                self._claim_locked(row, owner, now)
+                await session.flush()
+                return row
+            await session.flush()
+            return None
+
+    async def _diagnostic_references_authorized(
+        self, session: AsyncSession, tenant: uuid.UUID, row: WorkflowJobModel
+    ) -> bool:
+        if (
+            not row.workspace_id
+            or not row.agent_session_id
+            or row.tenant_id != tenant
+            or row.thread_id != f"{tenant}:{row.session_id}"
+            or row.event_sequence != 0
+            or row.checkpoint_id
+            or row.lease_expires_at is not None
+        ):
+            return False
+        agent = (
+            await session.execute(
+                select(AgentSession).where(
+                    AgentSession.tenant_id == tenant,
+                    AgentSession.id == row.agent_session_id,
+                    AgentSession.workspace_id == row.workspace_id,
+                    AgentSession.thread_id == row.thread_id,
+                    AgentSession.status == "active",
+                )
+            )
+        ).scalar_one_or_none()
+        if agent is None:
+            return False
+        role = (
+            await session.execute(
+                select(Role.name)
+                .join(OrganizationMember, OrganizationMember.role_id == Role.id)
+                .join(User, User.id == OrganizationMember.user_id)
+                .join(Organization, Organization.id == OrganizationMember.organization_id)
+                .where(
+                    OrganizationMember.tenant_id == tenant,
+                    OrganizationMember.organization_id == tenant,
+                    OrganizationMember.user_id == agent.user_id,
+                    User.tenant_id == tenant,
+                    User.is_active.is_(True),
+                    Organization.status == "active",
+                )
+            )
+        ).scalar_one_or_none()
+        if role is None or not has_permission(role, PermissionCode.WORKFLOW_EXECUTE):
+            return False
+        try:
+            await WorkspaceRepository(session, tenant).check_workspace_access(
+                workspace_id=row.workspace_id,
+                user_id=agent.user_id,
+                role_name=role,
+                required_level="edit",
+            )
+        except (AuthorizationError, NotFoundError):
+            return False
+        return True
+
+    async def recovery_snapshot(self, tenant_id: str, job_id: str) -> tuple[WorkflowJobModel, Any]:
+        """Read-only information, not a claim; use the database clock for lease assessment."""
+        tenant = uuid.UUID(tenant_id)
+        async with self.database.tenant_session(tenant) as session:
+            row = await self._row(session, tenant, job_id)
+            now = (await session.execute(select(func.now()))).scalar_one()
+            return row, now
 
     async def heartbeat(self, tenant_id: str, job_id: str, owner: str) -> bool:
         tenant = uuid.UUID(tenant_id)

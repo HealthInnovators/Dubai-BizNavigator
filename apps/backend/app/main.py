@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.deps import AppContainer, build_container, get_container
 from app.api.v1.router import api_v1_router
-from app.core.config import Settings, get_settings
+from app.core.config import Environment, Settings, get_settings
 from app.core.exceptions import BizNavigatorError
 from app.core.logging import configure_logging, get_logger
 from app.observability.middleware import observability_request_middleware
@@ -28,30 +28,38 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     container: AppContainer = build_container(settings)
     app.state.container = container
 
-    # Initialize durable PostgreSQL checkpointer when DB is reachable
-    if await container.database.ping():
+    try:
+        ready = False
+        if await container.database.ping():
+            try:
+                saver = await container.checkpointer_manager.startup()
+                container.execution_engine.set_checkpointer(saver)
+                ready = True
+                logger.info("postgres_checkpointer_ready")
+            except Exception as exc:
+                logger.warning("postgres_checkpointer_init_failed", error=type(exc).__name__)
+        if not ready and settings.ENVIRONMENT in {Environment.STAGING, Environment.PRODUCTION}:
+            raise RuntimeError("Durable workflow checkpoints are required for deployment startup.")
+        if not ready:
+            logger.warning("workflow_checkpointer_degraded", environment=settings.ENVIRONMENT.value)
+        logger.info(
+            "application_startup",
+            environment=settings.ENVIRONMENT.value,
+            version=settings.APP_VERSION,
+            langsmith_tracing=settings.LANGSMITH_TRACING,
+            langsmith_otel=settings.LANGSMITH_OTEL_ENABLED,
+        )
+        yield
+    finally:
+        logger.info("application_shutdown_initiated")
         try:
-            saver = await container.checkpointer_manager.startup()
-            container.execution_engine.set_checkpointer(saver)
-            logger.info("postgres_checkpointer_ready")
-        except Exception as exc:
-            logger.warning("postgres_checkpointer_init_failed", error=type(exc).__name__)
-
-    logger.info(
-        "application_startup",
-        environment=settings.ENVIRONMENT.value,
-        version=settings.APP_VERSION,
-        langsmith_tracing=settings.LANGSMITH_TRACING,
-        langsmith_otel=settings.LANGSMITH_OTEL_ENABLED,
-    )
-
-    yield
-
-    logger.info("application_shutdown_initiated")
-    await container.execution_engine.shutdown()
-    await container.checkpointer_manager.shutdown()
-    await container.database.dispose()
-    logger.info("application_shutdown_complete")
+            await container.execution_engine.shutdown()
+        finally:
+            try:
+                await container.checkpointer_manager.shutdown()
+            finally:
+                await container.database.dispose()
+        logger.info("application_shutdown_complete")
 
 
 def create_app(app_settings: Settings | None = None) -> FastAPI:
@@ -80,7 +88,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
                 "Last-Event-ID",
                 "X-Trace-ID",
             ],
-            expose_headers=["Content-Disposition"],
+            expose_headers=["Content-Disposition", "X-Workflow-Status"],
         )
 
     application.middleware("http")(observability_request_middleware)

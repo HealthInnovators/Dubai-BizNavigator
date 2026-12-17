@@ -7,6 +7,7 @@ import asyncio
 import os
 import tempfile
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -15,6 +16,9 @@ from app.core.logging import configure_logging, get_logger
 from app.database.session import DatabaseManager
 from app.observability.langfuse_client import LangfuseObservabilityService
 from app.regulatory.monitoring import RegulatoryMonitoringService
+from app.repositories.workflow_repo import WorkflowRepository
+from app.workflows.engine import AgentExecutionEngine
+from app.workflows.events import WorkflowEventBus
 
 logger = get_logger("biznavigator.workers.runner")
 
@@ -48,6 +52,49 @@ class BackgroundWorkerRunner:
         self._settings = settings
         self._observability = observability
         self._database = database or DatabaseManager(settings)
+        self._workflow_engine: AgentExecutionEngine | None = None
+
+    async def dispatch_workflow_once(self, tenant_id: uuid.UUID) -> bool:
+        """One serial job in an explicitly configured tenant; never scan all tenants."""
+        if not isinstance(tenant_id, uuid.UUID):
+            raise ValueError("An explicit tenant UUID is required.")
+        if self._workflow_engine is None:
+            repository = WorkflowRepository(self._database)
+            self._workflow_engine = AgentExecutionEngine(
+                settings=self._settings,
+                observability=self._observability,
+                event_bus=WorkflowEventBus(repository),
+                repository=repository,
+            )
+        touch_worker_heartbeat("workflow_dispatch")
+        dispatched = await self._workflow_engine.dispatch_queued_diagnostic(str(tenant_id))
+        touch_worker_heartbeat("workflow_dispatch")
+        return dispatched
+
+    async def run_workflow_dispatch(self, tenant_id: uuid.UUID, *, repeat: bool = False) -> None:
+        failures = 0
+        try:
+            while True:
+                try:
+                    await self.dispatch_workflow_once(tenant_id)
+                    failures = 0
+                except Exception as exc:
+                    failures = min(failures + 1, 5)
+                    logger.warning("workflow_dispatch_poll_failed", error=type(exc).__name__)
+                    if not repeat:
+                        raise
+                if not repeat:
+                    return
+                await asyncio.sleep(
+                    min(60.0, self._settings.WORKFLOW_DISPATCH_POLL_SECONDS * 2**failures)
+                )
+        finally:
+            await self.shutdown_workflows()
+
+    async def shutdown_workflows(self) -> None:
+        if self._workflow_engine is not None:
+            await self._workflow_engine.shutdown()
+            self._workflow_engine = None
 
     async def run_task(self, task_name: str, fn: Callable[[], Awaitable[None]]) -> None:
         """Execute a background task once, ensuring Langfuse telemetry flush on exit."""
@@ -96,13 +143,20 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="Dubai BizNavigator background worker")
     parser.add_argument(
         "--task",
-        choices=["heartbeat", "agent_worker", "regulatory_monitor"],
+        choices=["heartbeat", "agent_worker", "regulatory_monitor", "workflow_dispatch"],
         default="regulatory_monitor",
     )
     parser.add_argument(
         "--loop", action="store_true", help="Run continuously on configured interval"
     )
+    parser.add_argument(
+        "--tenant-id", type=uuid.UUID, help="Explicit tenant scope required for workflow_dispatch"
+    )
     args = parser.parse_args()
+    if args.task == "workflow_dispatch" and args.tenant_id is None:
+        parser.error(
+            "workflow_dispatch requires --tenant-id; global tenant discovery is unsupported"
+        )
 
     settings = get_settings()
     configure_logging(log_level=settings.LOG_LEVEL, json_logs=settings.LOG_JSON)
@@ -111,6 +165,9 @@ async def main() -> None:
     runner = BackgroundWorkerRunner(settings=settings, observability=obs, database=db)
 
     try:
+        if args.task == "workflow_dispatch":
+            await runner.run_workflow_dispatch(args.tenant_id, repeat=args.loop)
+            return
         if args.task == "heartbeat":
 
             async def _heartbeat() -> None:
@@ -133,6 +190,7 @@ async def main() -> None:
                 break
             await asyncio.sleep(settings.REGULATORY_MONITOR_INTERVAL_MINUTES * 60)
     finally:
+        await runner.shutdown_workflows()
         await db.dispose()
 
 

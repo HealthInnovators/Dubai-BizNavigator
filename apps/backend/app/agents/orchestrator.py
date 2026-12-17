@@ -498,7 +498,12 @@ class DubaiBizNavigatorOrchestrator:
         snapshot = await self._workflow_graph.aget_state(
             self._build_run_config(tenant_id=tenant_id, session_id=session_id)
         )
-        if not snapshot or not snapshot.values or snapshot.values.get("tenant_id") != tenant_id:
+        if (
+            not snapshot
+            or not snapshot.values
+            or snapshot.values.get("tenant_id") != tenant_id
+            or snapshot.values.get("session_id") != session_id
+        ):
             return {}
         interrupts = snapshot.interrupts
         gate = interrupts[0].value if len(interrupts) == 1 else None

@@ -102,6 +102,21 @@ async def get_setup_workflow_state(
     )
 
 
+@router.get("/jobs/{job_id}/recovery")
+async def inspect_workflow_recovery(
+    job_id: str,
+    auth: AuthContext = Depends(require_permission(PermissionCode.WORKSPACE_READ)),
+    service: ExecutionService = Depends(get_execution_service),
+) -> dict[str, Any]:
+    """Inspect safe recovery options; never perform replay or approve a gate."""
+    return await service.recovery_assessment(
+        tenant_id=str(auth.tenant_id),
+        job_id=job_id,
+        user_id=str(auth.user_id),
+        user_role=str(auth.role),
+    )
+
+
 @router.post("/sessions/{session_id}/approve")
 async def approve_hitl_checkpoint(
     session_id: str,

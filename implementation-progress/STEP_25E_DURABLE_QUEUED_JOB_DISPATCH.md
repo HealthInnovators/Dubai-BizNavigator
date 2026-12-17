@@ -1,0 +1,21 @@
+# Step 25E ? Guarded queued diagnostic dispatch
+
+Implemented using the existing WorkflowRepository, tenant_session and worker runner. No schema, infrastructure, broker, grants or deployment command changed. The new consumer is opt-in; existing API local submission still uses the same claim path.
+
+## Operational configuration
+
+The existing CLI supports `python -m app.workers.runner --task workflow_dispatch --tenant-id <tenant-uuid>` and optional `--loop`. This is documentation only; no worker was started. Missing/invalid UUID is rejected before engine initialization. There is no global tenant discovery. `WORKFLOW_DISPATCH_POLL_SECONDS` defaults to 5 seconds, validated in [1, 60]; failures back off exponentially to at most 60 seconds. One job is awaited at a time. Default CLI task and existing agent_worker deployment command are unchanged, so this consumer is disabled unless explicitly selected. The new setting is documented here rather than changing configuration examples with an enabled dispatcher.
+
+## Eligibility and atomicity
+
+Only foundation_diagnostic, queued, ownerless, uncancelled, unflagged jobs are considered. Discovery orders by creation/id, limits candidates to 10 and requests PostgreSQL FOR UPDATE OF workflow_jobs SKIP LOCKED inside the tenant transaction. Existing references must have matching tenant/thread/workspace/active AgentSession, no event history, checkpoint or lease. Current User.is_active, active Organization, organization membership/role, workflow:execute and workspace edit access are revalidated in that transaction. Revoked membership and inactive actors fail closed at this check. Membership has no separate active flag in the current schema. Identity/session/workspace references are sufficient because the inspected default diagnostic runner only publishes owned lifecycle events and yields; it does not invoke the setup graph, tools or business integrations. Observability remains separately configurable.
+
+Invalid candidates receive the fixed dispatch_reference_review_required classification and are excluded from subsequent scans; they are not falsely marked completed/failed. Bounded batches progress beyond invalid leading jobs. The actual claim rechecks lifecycle/owner/cancellation/error conditions under lock; API and worker share this invariant. Commit failure propagates rather than reporting successful dispatch. No asyncio.Task is persisted. Ownership uses database time and the existing 60-second lease/15-second renewal.
+
+Authorization is checked at dispatch's transaction snapshot. Membership/workspace changes immediately after the check are not globally fenced; live revocation/transaction interleavings remain unverified. SKIP LOCKED syntax and mocked transaction behavior are not live contention proof.
+
+## Verification and limitations
+
+Final recovery file: 59 passes; previous workflow file: 70 passes, both rerun in 25H.1 with zero guarded outbound attempts. Tests cover bounded tenant SQL, claim loser, missing refs, invalid tenant, revoked role, failed commit, worker shutdown and pure recovery decisions. Existing 70 cases include lease/event fencing and lifecycle checks. Full inventory is in WORKFLOW_RECOVERY_REGRESSION_RESULTS.md.
+
+Company-setup queued redispatch lacks an approved immutable durable execution-input contract. Expired-owner takeover, crashed-worker execution recovery and automatic external-side-effect replay remain unsupported. Metadata leases fence job/event transactions, not native SDK checkpoint writes or in-flight external actions. Graph/job updates are separate transactions; graph/job reconciliation and persistent LangGraph restart recovery remain unverified. Native SDK checkpoint tables have no verified tenant RLS/transaction context. Live PostgreSQL transactions, locking, RLS, multi-worker execution, cross-process delivery and actual process restart were not tested. Browser behavior, executable TypeScript/ESLint checks, cursor storage across reload, retention policy and performance/RPO/RTO remain pending. No exactly-once or production-readiness claim. Historical Langfuse exit-1 and timeout causes remain unknown; live model quality, Langfuse delivery, persistent Mem0 behavior and full backend integration remain unverified.

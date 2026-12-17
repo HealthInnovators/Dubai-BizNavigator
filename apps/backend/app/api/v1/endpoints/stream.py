@@ -16,7 +16,9 @@ from app.workflows.events import format_sse_event
 router = APIRouter(prefix="/workflows", tags=["Workflow Streaming (SSE)"])
 
 
-def _build_sse_response(generator: AsyncGenerator[str, None]) -> StreamingResponse:
+def _build_sse_response(
+    generator: AsyncGenerator[str, None], *, job_status: str = ""
+) -> StreamingResponse:
     return StreamingResponse(
         generator,
         media_type="text/event-stream",
@@ -24,6 +26,7 @@ def _build_sse_response(generator: AsyncGenerator[str, None]) -> StreamingRespon
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
+            "X-Workflow-Status": job_status,
         },
     )
 
@@ -37,7 +40,7 @@ async def stream_workflow_job_events(
     service: ExecutionService = Depends(get_execution_service),
 ) -> StreamingResponse:
     """Stream real-time execution updates over SSE for an authenticated tenant's job."""
-    await service.get_workflow_status(
+    job = await service.get_workflow_status(
         tenant_id=str(auth.tenant_id),
         job_id=job_id,
         user_id=str(auth.user_id),
@@ -48,6 +51,7 @@ async def stream_workflow_job_events(
     )
 
     async def _event_generator() -> AsyncGenerator[str, None]:
+        cursor = last_event_id
         async for event in service.stream_workflow_events(
             tenant_id=str(auth.tenant_id),
             job_id=job_id,
@@ -55,6 +59,16 @@ async def stream_workflow_job_events(
             user_role=str(auth.role),
             after_event_id=last_event_id,
         ):
+            cursor = event.event_id
             yield format_sse_event(event)
+        drained = await service.drained_stream_status(
+            tenant_id=str(auth.tenant_id),
+            job_id=job_id,
+            cursor=cursor,
+            user_id=str(auth.user_id),
+            user_role=str(auth.role),
+        )
+        if drained is not None:
+            yield f": workflow-drained={drained}\n\n"
 
-    return _build_sse_response(_event_generator())
+    return _build_sse_response(_event_generator(), job_status=str(job.status))

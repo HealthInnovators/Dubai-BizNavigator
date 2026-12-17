@@ -234,6 +234,7 @@ class Settings(BaseSettings):
     # Agent Execution Bounds
     AGENT_MAX_RECURSION_LIMIT: int = Field(default=35, ge=5, le=100)
     AGENT_WORKFLOW_TIMEOUT_SECONDS: float = Field(default=90.0, gt=0.0)
+    WORKFLOW_DISPATCH_POLL_SECONDS: float = Field(default=5.0, ge=1.0, le=60.0)
 
     # Guardrails & Memory
     GUARDRAILS_ENABLED: bool = True

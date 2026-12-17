@@ -183,7 +183,9 @@ class AgentExecutionEngine:
     def _from_record(row: Any) -> WorkflowJobState:
         status = JobStatus(row.status)
         message = SAFE_MESSAGES[status]
-        if row.cancel_requested and status == JobStatus.RUNNING:
+        if row.error_message == "dispatch_reference_review_required":
+            message = "Queued execution references require authorization/recovery review."
+        elif row.cancel_requested and status == JobStatus.RUNNING:
             message = "Cancellation requested; worker acknowledgement pending."
         elif (
             status == JobStatus.RUNNING
@@ -327,7 +329,7 @@ class AgentExecutionEngine:
                 raise
             if propagate_errors:
                 raise ExternalServiceError(
-                    "Workflow continuation failed; checkpoint retained for review."
+                    "Workflow execution failed; recovery review required."
                 ) from None
         finally:
             for task in (execution, heartbeat):
@@ -337,6 +339,29 @@ class AgentExecutionEngine:
                 *(t for t in (execution, heartbeat) if t is not None), return_exceptions=True
             )
             await self._observability.flush()
+
+    async def dispatch_queued_diagnostic(self, tenant_id: str) -> bool:
+        """Use the same claim/execute path as API tasks, without reconstructing setup input."""
+        if self.repository is None:
+            raise RuntimeError("Durable repository required for dispatch.")
+        token = uuid.uuid4().hex
+        row = await self.repository.claim_next_diagnostic(tenant_id, token)
+        if row is None:
+            return False
+        state = self._from_record(row)
+        task = asyncio.create_task(
+            self._execute_durable(
+                state,
+                self._default_foundation_runner,
+                owner=token,
+                propagate_errors=True,
+            ),
+            name=f"dispatch-{state.job_id}",
+        )
+        self._tasks[state.job_id] = task
+        task.add_done_callback(lambda _t: self._tasks.pop(state.job_id, None))
+        await task
+        return True
 
     def get_job(self, *, tenant_id: str, job_id: str) -> WorkflowJobState | None:
         """Retrieve a job strictly scoped to `tenant_id`."""
@@ -469,7 +494,13 @@ class AgentExecutionEngine:
         ):
             raise ConflictError("Approval does not match the current durable checkpoint gate.")
         token = uuid.uuid4().hex
-        await repository.claim(tenant_id, str(row.public_job_id), token, resume=True)
+        await repository.claim(
+            tenant_id,
+            str(row.public_job_id),
+            token,
+            resume=True,
+            expected_checkpoint_id=str(reference["checkpoint_id"]),
+        )
         state = self._from_record(row)
         events: list[dict[str, Any]] = []
 
