@@ -14,6 +14,7 @@ from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import BizNavigatorError
 from app.core.logging import configure_logging, get_logger
+from app.core.rate_limit import RedisRateLimiter, rate_limit_middleware
 from app.observability.middleware import observability_request_middleware
 from app.observability.redaction import mask_telemetry_payload
 from app.schemas.common import ErrorDetail, ErrorEnvelope, HealthResponse
@@ -51,6 +52,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await container.execution_engine.shutdown()
     await container.checkpointer_manager.shutdown()
     await container.database.dispose()
+    rate_limiter: RedisRateLimiter | None = getattr(app.state, "rate_limiter", None)
+    if rate_limiter is not None:
+        await rate_limiter.close()
     logger.info("application_shutdown_complete")
 
 
@@ -66,6 +70,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.settings = settings
+    application.state.rate_limiter = RedisRateLimiter(settings)
 
     if settings.BACKEND_CORS_ORIGINS:
         application.add_middleware(
@@ -76,6 +81,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
             allow_headers=["*"],
         )
 
+    application.middleware("http")(rate_limit_middleware)
     application.middleware("http")(observability_request_middleware)
 
     @application.exception_handler(BizNavigatorError)
