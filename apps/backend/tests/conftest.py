@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 
 import pytest
 
 from app.core.config import Environment, Settings
+
+# The Redis rate limiter is shared across the whole test run; keep it out of the way.
+os.environ.setdefault("RATE_LIMIT_REQUESTS_PER_MINUTE", "100000")
 
 
 @pytest.fixture(scope="session")
