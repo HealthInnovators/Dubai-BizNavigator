@@ -94,6 +94,16 @@ def _resolve_chat_model(settings: Settings) -> BaseChatModel:
             base_url=settings.OPENAI_BASE_URL,
             timeout=settings.AGENT_WORKFLOW_TIMEOUT_SECONDS,
         )
+    if not settings.is_testing:
+        required_key = (
+            "ANTHROPIC_API_KEY"
+            if settings.LLM_PROVIDER == "anthropic"
+            else "OPENAI_API_KEY"
+        )
+        raise RuntimeError(
+            f"Missing required LLM credentials ({required_key}) for provider "
+            f"'{settings.LLM_PROVIDER}' outside testing environment."
+        )
     return GenericFakeChatModel(
         messages=iter(
             [
