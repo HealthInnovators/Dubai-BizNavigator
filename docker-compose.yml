@@ -193,6 +193,8 @@ services:
     build:
       context: ./apps/frontend
       dockerfile: ../../infrastructure/docker/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     container_name: dbn-frontend
     restart: unless-stopped
     depends_on:

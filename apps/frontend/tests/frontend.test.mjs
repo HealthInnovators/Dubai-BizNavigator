@@ -101,3 +101,14 @@ test("apps/frontend/next.config.ts configures CSP and security headers", () => {
     assert.equal(cfgSrc.includes(expectedHeader), true, `Missing security header setting: ${expectedHeader}`);
   }
 });
+
+test("Docker build gives the frontend the backend address, so the CSP allows API calls", () => {
+  const repoRoot = path.join(frontendRoot, "..", "..");
+  const dockerfile = fs.readFileSync(path.join(repoRoot, "infrastructure/docker/frontend.Dockerfile"), "utf8");
+  const compose = fs.readFileSync(path.join(repoRoot, "docker-compose.yml"), "utf8");
+  const argAt = dockerfile.indexOf("ARG NEXT_PUBLIC_API_BASE_URL");
+  const envAt = dockerfile.indexOf("ENV NEXT_PUBLIC_API_BASE_URL");
+  const buildAt = dockerfile.indexOf("RUN npm run build");
+  assert.equal(argAt > -1 && envAt > argAt && buildAt > envAt, true, "ARG and ENV for NEXT_PUBLIC_API_BASE_URL must come before npm run build");
+  assert.equal(/args:\s*\n\s*NEXT_PUBLIC_API_BASE_URL:/.test(compose), true, "docker-compose.yml must pass NEXT_PUBLIC_API_BASE_URL as a frontend build arg");
+});
