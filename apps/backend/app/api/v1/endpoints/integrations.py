@@ -39,7 +39,7 @@ async def list_registered_integrations(
 @router.get("/webhooks/events", response_model=list[WebhookEventSummary])
 async def list_webhook_events(
     provider_key: str | None = None,
-    auth: AuthContext = Depends(require_permission(PermissionCode.COMPLIANCE_REVIEW)),
+    auth: AuthContext = Depends(require_permission(PermissionCode.PLATFORM_MANAGE)),
     container: AppContainer = Depends(get_container),
 ) -> list[WebhookEventSummary]:
     """Inspect audited webhook delivery logs cleanly."""

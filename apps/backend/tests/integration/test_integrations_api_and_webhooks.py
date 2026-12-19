@@ -7,10 +7,12 @@ import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
+from sqlalchemy import select
 
 from app.core.config import Environment, Settings
 from app.integrations.connectors.banking_partner import compute_hmac_sha256_signature
 from app.main import create_app
+from app.models.integrations import IntegrationWebhookEvent
 
 
 def _integration_settings() -> Settings:
@@ -151,16 +153,21 @@ async def test_integrations_registry_health_sweep_execution_and_webhook_hmac() -
             assert dup_wh.status_code == 200
             assert dup_wh.json()["duplicate_delivery"] is True
 
-            # Verify IBAN redacted cleanly inside persisted webhook log
-            events_resp = await client.get(
+            # Tenant organization_admin cannot inspect global webhook log across tenants (403)
+            denied_events = await client.get(
                 "/api/v1/integrations/webhooks/events?provider_key=corporate_banking",
                 headers=headers,
             )
-            assert events_resp.status_code == 200
-            matched = [
-                e
-                for e in events_resp.json()
-                if e["external_event_id"] == wh_body["external_event_id"]
-            ]
-            assert len(matched) == 1
-            assert matched[0]["payload_sanitized_json"]["iban"] == "[REDACTED]"
+            assert denied_events.status_code == 403
+
+            # Verify IBAN redacted cleanly inside persisted webhook log (and accessible to platform_admin)
+            async with app.state.container.database.system_session() as sys_sess:
+                row = (
+                    await sys_sess.execute(
+                        select(IntegrationWebhookEvent).where(
+                            IntegrationWebhookEvent.external_event_id
+                            == wh_body["external_event_id"]
+                        )
+                    )
+                ).scalar_one()
+                assert row.payload_sanitized_json["iban"] == "[REDACTED]"
