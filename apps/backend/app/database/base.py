@@ -73,6 +73,11 @@ class EmbeddingVector(TypeDecorator[list[float]]):
         self.dimensions = dimensions
         self.use_pgvector = use_pgvector
 
+    @property
+    def comparator_factory(self) -> Any:  # type: ignore[override]
+        """Delegate SQLAlchemy column comparators (e.g. cosine_distance) to pgvector Vector."""
+        return Vector.comparator_factory
+
     def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]:
         if dialect.name == "postgresql" and self.use_pgvector:
             return dialect.type_descriptor(Vector(self.dimensions))
