@@ -803,6 +803,10 @@ async def oidc_callback(
     target_user_id: uuid.UUID | None = None
 
     if payload.organization_id is not None:
+        if (existing_link is None or existing_link.tenant_id != payload.organization_id) and not claims.email_verified:
+            raise AuthenticationError(
+                "OIDC email must be verified before matching or linking an existing account."
+            )
         matched = next(
             (m for m in active_memberships if m.tenant_id == payload.organization_id),
             None,
@@ -815,6 +819,10 @@ async def oidc_callback(
         target_tenant_id = existing_link.tenant_id
         target_user_id = existing_link.user_id
     elif active_memberships:
+        if not claims.email_verified:
+            raise AuthenticationError(
+                "OIDC email must be verified before matching or linking an existing account."
+            )
         target_tenant_id = active_memberships[0].tenant_id
         target_user_id = active_memberships[0].user_id
 

@@ -112,7 +112,7 @@ class ConfiguredOIDCVerifier:
             raise AuthenticationError("OIDC ID token missing mandatory 'sub' or 'email' claim.")
 
         full_name = str(claims.get("name") or email.split("@")[0]).strip()
-        email_verified = bool(claims.get("email_verified", False))
+        email_verified = claims.get("email_verified") is True
         return OIDCIdentityClaims(
             provider=cfg.name,
             subject=sub,
