@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+import zipfile
 from typing import Literal
 
 from docx import Document as DocxDocument
@@ -11,9 +12,36 @@ from PIL import Image
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
+from app.core.exceptions import ValidationError
 from app.core.logging import get_logger
 
 logger = get_logger("biznavigator.registration.document_processor")
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_PDF_PAGES = 50
+MAX_DOCX_UNCOMPRESSED_BYTES = 25 * 1024 * 1024
+ALLOWED_UPLOAD_CONTENT_TYPES: frozenset[str] = frozenset(
+    {
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/tiff",
+        "text/plain",
+    }
+)
+
+
+def validate_upload_content_type(content_type: str | None) -> str:
+    """Validate uploaded media type against the strict allowlist."""
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    if media_type not in ALLOWED_UPLOAD_CONTENT_TYPES:
+        raise ValidationError(
+            f"Unsupported upload content type: {media_type or 'unknown'}.",
+            status_code=415,
+        )
+    return media_type
 
 DocumentClass = Literal[
     "passport",
@@ -122,6 +150,11 @@ def classify_document(*, file_name: str, text: str) -> DocumentClass:
 
 def _extract_pdf_text(data: bytes) -> tuple[str, str]:
     reader = PdfReader(io.BytesIO(data))
+    if len(reader.pages) > MAX_PDF_PAGES:
+        raise ValidationError(
+            f"PDF exceeds maximum allowed page count of {MAX_PDF_PAGES} pages.",
+            status_code=422,
+        )
     pages = [(page.extract_text() or "").strip() for page in reader.pages]
     text = "\n".join(p for p in pages if p).strip()
     if text:
@@ -129,7 +162,33 @@ def _extract_pdf_text(data: bytes) -> tuple[str, str]:
     return "", "pypdf_empty_scanned_pdf"
 
 
+def _verify_docx_uncompressed_limit(data: bytes) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            declared_total = 0
+            actual_total = 0
+            for info in zf.infolist():
+                declared_total += max(0, info.file_size)
+                if declared_total > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise ValidationError(
+                        f"DOCX uncompressed size exceeds maximum of {MAX_DOCX_UNCOMPRESSED_BYTES} bytes.",
+                        status_code=422,
+                    )
+                with zf.open(info, "r") as member:
+                    while chunk := member.read(65536):
+                        actual_total += len(chunk)
+                        if actual_total > MAX_DOCX_UNCOMPRESSED_BYTES:
+                            raise ValidationError(
+                                f"DOCX uncompressed size exceeds maximum of {MAX_DOCX_UNCOMPRESSED_BYTES} bytes.",
+                                status_code=422,
+                            )
+    except zipfile.BadZipFile:
+        # Let python-docx handling / outer parser error handling classify malformed DOCX
+        return
+
+
 def _extract_docx_text(data: bytes) -> tuple[str, str]:
+    _verify_docx_uncompressed_limit(data)
     doc = DocxDocument(io.BytesIO(data))
     parts: list[str] = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
     for tbl in doc.tables:
@@ -165,7 +224,7 @@ def extract_document_text_and_fields(
 ) -> DocumentExtractionResult:
     """Parse PDF/DOCX/Image bytes, classify doc, extract fields, and NEVER infer missing KYC fields."""
     ext_low = file_name.lower()
-    ct_low = (content_type or "").lower()
+    ct_low = validate_upload_content_type(content_type)
     raw_text = ""
     parser_used = "plain_text"
     ocr_status = "not_required"
@@ -175,12 +234,16 @@ def extract_document_text_and_fields(
             raw_text, parser_used = _extract_pdf_text(data)
             if not raw_text:
                 ocr_status = "scanned_pdf_manual_verification_required"
+        except ValidationError:
+            raise
         except Exception as exc:
             logger.warning("pdf_extraction_failed", file_name=file_name, error=type(exc).__name__)
             parser_used = "pdf_parse_error"
     elif ext_low.endswith(".docx") or "wordprocessingml" in ct_low:
         try:
             raw_text, parser_used = _extract_docx_text(data)
+        except ValidationError:
+            raise
         except Exception as exc:
             logger.warning("docx_extraction_failed", file_name=file_name, error=type(exc).__name__)
             parser_used = "docx_parse_error"

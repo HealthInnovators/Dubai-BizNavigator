@@ -8,8 +8,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 
 from app.api.deps import AppContainer, get_container, require_permission
+from app.core.exceptions import ValidationError
 from app.core.rbac import PermissionCode
 from app.core.security import AuthContext
+from app.registration.document_processor import MAX_UPLOAD_BYTES, validate_upload_content_type
 from app.schemas.registration import (
     ApproveRegistrationPayloadRequest,
     DocumentUploadResponse,
@@ -24,6 +26,9 @@ from app.services.registration_service import RegistrationAutomationService
 router = APIRouter(prefix="/registration", tags=["Registration Form Automation"])
 
 
+_UPLOAD_CHUNK_BYTES = 64 * 1024
+
+
 @router.post(
     "/workspaces/{workspace_id}/documents",
     response_model=DocumentUploadResponse,
@@ -36,7 +41,19 @@ async def upload_and_extract_document(
     container: AppContainer = Depends(get_container),
 ) -> DocumentUploadResponse:
     """Upload PDF/DOCX/Image document to AES-256 S3 & extract fields without inferring KYC."""
-    data = await file.read()
+    content_type = validate_upload_content_type(file.content_type)
+    chunks: list[bytes] = []
+    total_bytes = 0
+    while chunk := await file.read(_UPLOAD_CHUNK_BYTES):
+        total_bytes += len(chunk)
+        if total_bytes > MAX_UPLOAD_BYTES:
+            raise ValidationError(
+                f"Uploaded file exceeds maximum allowed size of {MAX_UPLOAD_BYTES} bytes.",
+                status_code=413,
+            )
+        chunks.append(chunk)
+    data = b"".join(chunks)
+
     svc = RegistrationAutomationService(
         settings=container.settings,
         storage=container.storage,
@@ -49,7 +66,7 @@ async def upload_and_extract_document(
             role_name=auth.role,
             workspace_id=workspace_id,
             file_name=file.filename or "document.bin",
-            content_type=file.content_type or "application/octet-stream",
+            content_type=content_type,
             data=data,
         )
 
