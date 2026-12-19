@@ -316,7 +316,11 @@ async def login(
             user_id=user.id,
             role_name=role_name,
             email_verified=user.email_verified,
-            memberships=active_memberships,
+            memberships=(
+                active_memberships
+                if user.email_verified
+                else [m for m in active_memberships if m.tenant_id == target_tenant_id]
+            ),
             user_agent=ua,
             ip_address=ip,
         )
@@ -425,6 +429,10 @@ async def switch_organization(
         )
         if current_user is None:
             raise AuthenticationError("Authenticated user no longer exists.")
+        if not current_user.email_verified:
+            raise AuthenticationError(
+                "Email address must be verified before switching organizations."
+            )
         email = current_user.email
 
     async with container.database.system_session() as lookup_sess:
@@ -446,6 +454,10 @@ async def switch_organization(
         if user_role is None:
             raise AuthenticationError("Membership in target organization is inactive.")
         target_user, role_name = user_role
+        if not target_user.email_verified:
+            raise AuthenticationError(
+                "Target organization account email must be verified before switching."
+            )
         token_resp = await _issue_session_and_tokens(
             repo=repo,
             container=container,
@@ -682,6 +694,11 @@ async def get_current_principal(
     async with container.database.system_session() as lookup_sess:
         memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
 
+    visible_memberships = (
+        memberships
+        if email_verified
+        else [m for m in memberships if m.tenant_id == auth.tenant_id]
+    )
     perms = sorted(p.value for p in get_permissions_for_role(auth.role))
     return AuthenticatedPrincipalResponse(
         user_id=auth.user_id,
@@ -692,7 +709,7 @@ async def get_current_principal(
         full_name=full_name,
         email_verified=email_verified,
         permissions=perms,
-        organizations=_to_org_summaries(memberships),
+        organizations=_to_org_summaries(visible_memberships),
     )
 
 
@@ -724,6 +741,11 @@ async def update_profile(
     async with container.database.system_session() as lookup_sess:
         memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
 
+    visible_memberships = (
+        memberships
+        if email_verified
+        else [m for m in memberships if m.tenant_id == auth.tenant_id]
+    )
     return AuthenticatedPrincipalResponse(
         user_id=auth.user_id,
         tenant_id=auth.tenant_id,
@@ -733,7 +755,7 @@ async def update_profile(
         full_name=full_name,
         email_verified=email_verified,
         permissions=sorted(p.value for p in get_permissions_for_role(auth.role)),
-        organizations=_to_org_summaries(memberships),
+        organizations=_to_org_summaries(visible_memberships),
     )
 
 

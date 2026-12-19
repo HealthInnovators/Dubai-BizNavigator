@@ -38,6 +38,7 @@ async def _register_org(
         "access_token": str(data["access_token"]),
         "tenant_id": str(data["tenant_id"]),
         "user_id": str(data["user_id"]),
+        "verification_debug_token": str(data.get("verification_debug_token") or ""),
     }
 
 
@@ -383,7 +384,13 @@ async def test_workspace_selective_sharing_multi_org_and_cross_tenant_isolation(
                 )
             ).status_code == 401
 
-            # Multi-organization workflow: Admin A creates second org A2 and switches back to A1
+            # Multi-organization workflow: verify Admin A email before creating org A2 and switching back
+            verify_resp = await client.post(
+                "/api/v1/auth/verify-email",
+                json={"token": admin_a["verification_debug_token"]},
+            )
+            assert verify_resp.status_code == 200
+
             org_a2 = await client.post(
                 "/api/v1/organizations",
                 headers=admin_a_h,
