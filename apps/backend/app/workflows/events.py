@@ -47,7 +47,7 @@ class WorkflowEventBus:
             if replay_existing:
                 for past_event in list(self._history.get(job_id, [])):
                     yield past_event
-                    if past_event.event_type in {"stream_complete", "stream_error"}:
+                    if past_event.event_type in {"stream_complete", "stream_error", "workflow_failed"}:
                         return
 
             if job_id in self._closed_jobs:
@@ -58,7 +58,7 @@ class WorkflowEventBus:
                 if item is None:
                     break
                 yield item
-                if item.event_type in {"stream_complete", "stream_error"}:
+                if item.event_type in {"stream_complete", "stream_error", "workflow_failed"}:
                     break
         finally:
             subs = self._subscribers.get(job_id)

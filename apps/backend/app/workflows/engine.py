@@ -11,7 +11,10 @@ from typing import Any
 
 from langgraph.checkpoint.memory import MemorySaver
 
-from app.agents.orchestrator import DubaiBizNavigatorOrchestrator
+from app.agents.orchestrator import (
+    DubaiBizNavigatorOrchestrator,
+    classify_workflow_error_category,
+)
 from app.core.config import Settings
 from app.core.logging import get_logger
 from app.guardrails.port import GuardrailsPort
@@ -162,7 +165,7 @@ class AgentExecutionEngine:
                     runner(state, self._event_bus),
                     timeout=self._settings.AGENT_WORKFLOW_TIMEOUT_SECONDS,
                 )
-                if state.status != JobStatus.AWAITING_HITL:
+                if state.status not in {JobStatus.AWAITING_HITL, JobStatus.FAILED}:
                     state.status = JobStatus.COMPLETED
                     state.updated_at = datetime.now(UTC)
                     if (
@@ -181,18 +184,26 @@ class AgentExecutionEngine:
                         )
                     )
             except Exception as exc:
-                logger.error("workflow_execution_failed", job_id=state.job_id, error=str(exc))
+                error_category = classify_workflow_error_category(exc)
+                logger.error(
+                    "workflow_execution_failed",
+                    job_id=state.job_id,
+                    error_category=error_category,
+                )
                 state.status = JobStatus.FAILED
                 state.updated_at = datetime.now(UTC)
-                state.message = f"Workflow execution failed: {exc}"
+                state.message = f"Workflow failed ({error_category})."
                 await self._event_bus.publish(
                     StreamEventSchema(
                         event_id=f"evt_{uuid.uuid4().hex[:8]}",
-                        event_type="stream_error",
+                        event_type="workflow_failed",
                         job_id=state.job_id,
                         status=state.status,
                         message=state.message,
-                        data={"trace_id": state.trace_id},
+                        data={
+                            "trace_id": state.trace_id,
+                            "error_category": error_category,
+                        },
                     )
                 )
             finally:
@@ -209,6 +220,26 @@ class AgentExecutionEngine:
             startup_intake=state.input_payload,
         ):
             evt_type = str(evt.get("event_type", "agent_progress"))
+            if evt_type == "workflow_failed":
+                meta = dict(evt.get("metadata") or {})
+                error_category = str(meta.get("error_category", "workflow_error"))
+                state.status = JobStatus.FAILED
+                state.updated_at = datetime.now(UTC)
+                state.message = f"Workflow failed ({error_category})."
+                await bus.publish(
+                    StreamEventSchema(
+                        event_id=f"evt_{uuid.uuid4().hex[:8]}",
+                        event_type="workflow_failed",
+                        job_id=state.job_id,
+                        status=JobStatus.FAILED,
+                        message=state.message,
+                        data={
+                            "trace_id": state.trace_id,
+                            "error_category": error_category,
+                        },
+                    )
+                )
+                return
             status_val = (
                 JobStatus.AWAITING_HITL if evt_type == "hitl_interrupt" else JobStatus.RUNNING
             )

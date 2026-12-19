@@ -18,7 +18,6 @@ from langgraph.types import Command, StreamMode
 
 from app.agents.contracts import AgentName, HITLDecisionPayload, WorkflowPhase
 from app.agents.controls import (
-    AgentErrorEnvelope,
     CircuitBreaker,
     ExecutionControlConfig,
     IdempotencyRegistry,
@@ -56,6 +55,18 @@ ORCHESTRATOR_SYSTEM_PROMPT = (
     "compliance-auditor, maintain all /workspace artifacts cleanly per tenant, enforce HITL gates prior "
     "to registration or bank package submission, and NEVER fabricate regulatory evidence or expose chain-of-thought."
 )
+
+
+def classify_workflow_error_category(exc: BaseException) -> str:
+    """Return a safe error category string without exception messages, tracebacks, or secrets."""
+    if isinstance(exc, TimeoutError):
+        return "timeout"
+    if isinstance(exc, GuardrailBlockedError):
+        return "guardrail_blocked"
+    err_code = getattr(exc, "error_code", None)
+    if isinstance(err_code, str) and err_code:
+        return err_code.lower()
+    return type(exc).__name__
 
 
 def _resolve_chat_model(settings: Settings) -> BaseChatModel:
@@ -373,23 +384,23 @@ class DubaiBizNavigatorOrchestrator:
                         }
             except Exception as exc:
                 self._observability.metrics.record_workflow_outcome(completed=False, failed=True)
+                error_category = classify_workflow_error_category(exc)
                 logger.error(
-                    "orchestrator_workflow_failed", workflow_id=workflow_id, error=str(exc)
-                )
-                err = AgentErrorEnvelope(
-                    code="WORKFLOW_EXECUTION_ERROR",
-                    message=str(exc),
-                    agent_name=AgentName.ROOT_ORCHESTRATOR.value,
-                    phase=WorkflowPhase.FAILED.value,
+                    "orchestrator_workflow_failed",
+                    workflow_id=workflow_id,
+                    error_category=error_category,
                 )
                 yield {
-                    "event_type": "agent_error",
+                    "event_type": "workflow_failed",
                     "phase": WorkflowPhase.FAILED.value,
                     "agent_name": AgentName.ROOT_ORCHESTRATOR.value,
-                    "task_description": "Orchestrator encountered a fail-closed error",
+                    "task_description": "Workflow execution failed",
                     "status": "failed",
-                    "progress_summary": err.message,
-                    "metadata": err.model_dump(mode="json"),
+                    "progress_summary": f"Workflow failed ({error_category}).",
+                    "metadata": {
+                        "error_category": error_category,
+                        "phase": WorkflowPhase.FAILED.value,
+                    },
                 }
 
     async def resume_hitl(
@@ -407,48 +418,74 @@ class DubaiBizNavigatorOrchestrator:
             self._observability.metrics.record_hitl_wait(time.perf_counter() - paused_at)
 
         stream_modes: list[StreamMode] = ["updates", "custom"]
-        with (
-            self._observability.tenant_trace_context(
-                tenant_id=tenant_id,
-                session_id=session_id,
-                metadata={"gate_id": decision.gate_id, "gate_type": decision.gate_type},
-            ),
-            self._observability.observe_component(
-                name=f"{AgentName.ROOT_ORCHESTRATOR.value}.resume.{decision.gate_type}",
-                as_type="agent",
-                metadata={"tenant_id": tenant_id, "gate_type": decision.gate_type},
-            ),
-        ):
-            async for mode, chunk in self._workflow_graph.astream(
-                Command(resume=decision.model_dump(mode="json")),
-                config=config,
-                stream_mode=stream_modes,
+        try:
+            with (
+                self._observability.tenant_trace_context(
+                    tenant_id=tenant_id,
+                    session_id=session_id,
+                    metadata={"gate_id": decision.gate_id, "gate_type": decision.gate_type},
+                ),
+                self._observability.observe_component(
+                    name=f"{AgentName.ROOT_ORCHESTRATOR.value}.resume.{decision.gate_type}",
+                    as_type="agent",
+                    metadata={"tenant_id": tenant_id, "gate_type": decision.gate_type},
+                ),
             ):
-                if mode == "custom" and isinstance(chunk, dict):
-                    yield chunk
-                elif mode == "updates" and isinstance(chunk, dict) and "__interrupt__" in chunk:
-                    self._hitl_pause_starts[thread_key] = time.perf_counter()
-                    interrupt_tuple = chunk["__interrupt__"]
-                    payload = (
-                        interrupt_tuple[0].value
-                        if isinstance(interrupt_tuple, (tuple, list)) and interrupt_tuple
-                        else {}
-                    )
-                    meta = payload if isinstance(payload, dict) else {"value": payload}
-                    phase = (
-                        WorkflowPhase.HITL_GATE_2.value
-                        if meta.get("gate_type") == "submission_signoff"
-                        else WorkflowPhase.HITL_GATE_1.value
-                    )
-                    yield {
-                        "event_type": "hitl_interrupt",
-                        "phase": phase,
-                        "agent_name": AgentName.ROOT_ORCHESTRATOR.value,
-                        "task_description": f"Workflow paused at {phase}",
-                        "status": "awaiting_hitl",
-                        "progress_summary": "Human authorization required before continuing.",
-                        "metadata": meta,
-                    }
+                async for mode, chunk in self._workflow_graph.astream(
+                    Command(resume=decision.model_dump(mode="json")),
+                    config=config,
+                    stream_mode=stream_modes,
+                ):
+                    if mode == "custom" and isinstance(chunk, dict):
+                        yield chunk
+                    elif (
+                        mode == "updates"
+                        and isinstance(chunk, dict)
+                        and "__interrupt__" in chunk
+                    ):
+                        self._hitl_pause_starts[thread_key] = time.perf_counter()
+                        interrupt_tuple = chunk["__interrupt__"]
+                        payload = (
+                            interrupt_tuple[0].value
+                            if isinstance(interrupt_tuple, (tuple, list)) and interrupt_tuple
+                            else {}
+                        )
+                        meta = payload if isinstance(payload, dict) else {"value": payload}
+                        phase = (
+                            WorkflowPhase.HITL_GATE_2.value
+                            if meta.get("gate_type") == "submission_signoff"
+                            else WorkflowPhase.HITL_GATE_1.value
+                        )
+                        yield {
+                            "event_type": "hitl_interrupt",
+                            "phase": phase,
+                            "agent_name": AgentName.ROOT_ORCHESTRATOR.value,
+                            "task_description": f"Workflow paused at {phase}",
+                            "status": "awaiting_hitl",
+                            "progress_summary": "Human authorization required before continuing.",
+                            "metadata": meta,
+                        }
+        except Exception as exc:
+            self._observability.metrics.record_workflow_outcome(completed=False, failed=True)
+            error_category = classify_workflow_error_category(exc)
+            logger.error(
+                "orchestrator_resume_failed",
+                session_id=session_id,
+                error_category=error_category,
+            )
+            yield {
+                "event_type": "workflow_failed",
+                "phase": WorkflowPhase.FAILED.value,
+                "agent_name": AgentName.ROOT_ORCHESTRATOR.value,
+                "task_description": "Workflow execution failed",
+                "status": "failed",
+                "progress_summary": f"Workflow failed ({error_category}).",
+                "metadata": {
+                    "error_category": error_category,
+                    "phase": WorkflowPhase.FAILED.value,
+                },
+            }
+            return
 
         final_state = await self.get_state(tenant_id=tenant_id, session_id=session_id)
         if final_state.get("phase") == WorkflowPhase.COMPLETED.value:
