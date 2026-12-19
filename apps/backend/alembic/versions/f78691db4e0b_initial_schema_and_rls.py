@@ -808,10 +808,13 @@ def upgrade() -> None:
             "ON regulatory_document_chunks USING hnsw (embedding vector_cosine_ops);"
         )
 
-    # Apply PostgreSQL Row-Level Security (RLS) across all tenant-scoped tables
+    # Apply PostgreSQL Row-Level Security (RLS) across all tenant-scoped tables created so far
+    inspector = sa.inspect(bind)
     for stmt in build_organizations_rls_statements():
         op.execute(stmt)
     for table_name in TENANT_SCOPED_TABLES:
+        if not inspector.has_table(table_name):
+            continue
         for stmt in build_rls_enable_statements(table_name):
             op.execute(stmt)
 
