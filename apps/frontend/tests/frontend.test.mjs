@@ -84,3 +84,20 @@ test("Governance & compliance safeguards exist in Registration, Banking, and API
     assert.equal(clientSrc.includes(apiPrefix), true, `Missing backend wiring for ${apiPrefix}`);
   }
 });
+
+test("apps/frontend/next.config.ts configures CSP and security headers", () => {
+  const cfgSrc = fs.readFileSync(path.join(frontendRoot, "next.config.ts"), "utf8");
+  for (const expectedHeader of [
+    "poweredByHeader: false",
+    "Content-Security-Policy",
+    "X-Frame-Options",
+    "X-Content-Type-Options",
+    "Referrer-Policy",
+    "Permissions-Policy",
+    "Strict-Transport-Security",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+  ]) {
+    assert.equal(cfgSrc.includes(expectedHeader), true, `Missing security header setting: ${expectedHeader}`);
+  }
+});
