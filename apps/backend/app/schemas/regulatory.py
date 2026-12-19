@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import ipaddress
 import uuid
 from datetime import date, datetime
 from typing import Any, Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.regulatory.source_registry import is_official_uae_url
 
 
 class TrustedSourceResponse(BaseModel):
@@ -41,6 +45,30 @@ class RegisterSourceRequest(BaseModel):
     monitoring_enabled: bool = True
     is_official: bool = True
     priority: int = Field(default=80, ge=1, le=200)
+
+    @model_validator(mode="after")
+    def _validate_base_url_and_domain(self) -> RegisterSourceRequest:
+        parsed = urlparse(self.base_url.strip())
+        if parsed.scheme.lower() != "https" or not parsed.hostname:
+            raise ValueError("base_url must use HTTPS and include a valid hostname.")
+        if parsed.username or parsed.password:
+            raise ValueError("base_url must not contain user credentials.")
+        host = parsed.hostname.lower().rstrip(".")
+        dom = self.domain.lower().strip().rstrip(".")
+        if not dom or "/" in dom or ":" in dom:
+            raise ValueError("domain must be a bare hostname.")
+        for candidate in (host, dom):
+            try:
+                ipaddress.ip_address(candidate.strip("[]"))
+            except ValueError:
+                pass
+            else:
+                raise ValueError("IP literals are not allowed for regulatory sources.")
+        if host != dom and not host.endswith(f".{dom}"):
+            raise ValueError("base_url hostname must match domain.")
+        if not is_official_uae_url(self.base_url):
+            raise ValueError("base_url must belong to the official UAE domain allowlist.")
+        return self
 
 
 class RegulatoryResearchRequest(BaseModel):

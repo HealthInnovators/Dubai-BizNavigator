@@ -53,7 +53,7 @@ async def list_official_sources(
 @router.post("/sources", response_model=TrustedSourceResponse, status_code=201)
 async def register_official_source(
     payload: RegisterSourceRequest,
-    auth: AuthContext = Depends(require_permission(PermissionCode.COMPLIANCE_REVIEW)),
+    auth: AuthContext = Depends(require_permission(PermissionCode.PLATFORM_MANAGE)),
     container: AppContainer = Depends(get_container),
 ) -> TrustedSourceResponse:
     """Register or update a trusted official source in `regulatory_sources`."""

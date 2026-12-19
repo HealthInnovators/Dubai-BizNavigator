@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
 import re
+import socket
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from pydantic import BaseModel, Field
@@ -393,6 +396,77 @@ async def regulatory_search(
     return sample_citations, [], [], "sample_reference"
 
 
+_MAX_REDIRECT_HOPS = 3
+
+
+def _host_matches_domain(hostname: str, domain: str) -> bool:
+    host_l = hostname.lower().rstrip(".")
+    dom_l = domain.lower().rstrip(".")
+    return bool(host_l and dom_l) and (host_l == dom_l or host_l.endswith(f".{dom_l}"))
+
+
+def _is_ip_literal(hostname: str) -> bool:
+    candidate = hostname.strip().strip("[]")
+    if not candidate:
+        return False
+    try:
+        ipaddress.ip_address(candidate)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_forbidden_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        if _is_forbidden_ip(ip_obj.ipv4_mapped):
+            return True
+    return (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    )
+
+
+async def _validate_fetch_target(
+    target_url: str,
+    registry: OfficialRegulatorySourceRegistry,
+    *,
+    check_dns: bool,
+) -> None:
+    parsed = urlparse(target_url.strip())
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        raise ValueError("Only HTTPS URLs with a valid hostname are allowed.")
+    if parsed.username or parsed.password:
+        raise ValueError("Credentials in regulatory URLs are forbidden.")
+    host = parsed.hostname.lower().rstrip(".")
+    if _is_ip_literal(host):
+        raise ValueError("IP literal hosts are forbidden.")
+    allowed_domains = registry.get_allowed_domains()
+    if not any(_host_matches_domain(host, dom) for dom in allowed_domains):
+        raise ValueError("Hostname does not match official UAE domain allowlist.")
+    trust, _ = registry.classify_source_url(target_url)
+    if trust != SourceTrustStatus.OFFICIAL_AUTHORITY:
+        raise ValueError("URL failed official UAE authority classification.")
+    if check_dns:
+        port = parsed.port or 443
+        addrinfos = await asyncio.to_thread(
+            socket.getaddrinfo,
+            host,
+            port,
+            type=socket.SOCK_STREAM,
+        )
+        if not addrinfos:
+            raise ValueError("Hostname failed DNS resolution.")
+        for _, _, _, _, sockaddr in addrinfos:
+            ip_raw = str(sockaddr[0]).split("%", 1)[0]
+            ip_obj = ipaddress.ip_address(ip_raw)
+            if _is_forbidden_ip(ip_obj):
+                raise ValueError("Resolved IP address is private, loopback, or link-local.")
+
+
 async def regulatory_page_fetch(
     *,
     url: str,
@@ -404,7 +478,11 @@ async def regulatory_page_fetch(
     """Fetch full content ONLY from verified official HTTPS UAE regulatory URLs."""
     reg = registry or OfficialRegulatorySourceRegistry(settings)
     trust, entry = reg.classify_source_url(url)
-    if trust != SourceTrustStatus.OFFICIAL_AUTHORITY or entry is None:
+    if (
+        trust != SourceTrustStatus.OFFICIAL_AUTHORITY
+        or entry is None
+        or _is_ip_literal((urlparse(url.strip()).hostname or "").strip())
+    ):
         return {
             "fetched": False,
             "url": url,
@@ -455,7 +533,9 @@ async def regulatory_page_fetch(
 
     # If live fetch is unavailable (offline/testing or no key), return matching official catalog entry if known
     for item in SAMPLE_REGULATORY_CATALOG:
-        if item["url"] == url or entry.domain in item["url"]:
+        item_url = str(item["url"])
+        item_host = (urlparse(item_url).hostname or "").lower()
+        if item_url == url or _host_matches_domain(item_host, entry.domain):
             return {
                 "fetched": True,
                 "url": item["url"],
@@ -473,14 +553,22 @@ async def regulatory_page_fetch(
     if not settings.is_testing:
 
         async def _http_get() -> str:
-            async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-                resp = await client.get(url)
-                resp.raise_for_status()
-                # Re-verify final redirect target belongs strictly to an official UAE domain
-                final_trust, _ = reg.classify_source_url(str(resp.url))
-                if final_trust != SourceTrustStatus.OFFICIAL_AUTHORITY:
-                    raise ValueError("Redirect target left official UAE domain allowlist.")
-                return _HTML_TAG_RE.sub(" ", resp.text)
+            current_url = url
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+                for hop in range(_MAX_REDIRECT_HOPS + 1):
+                    await _validate_fetch_target(current_url, reg, check_dns=True)
+                    resp = await client.get(current_url)
+                    if resp.is_redirect:
+                        if hop >= _MAX_REDIRECT_HOPS:
+                            raise ValueError("Exceeded maximum redirect hops (3).")
+                        location = resp.headers.get("location", "").strip()
+                        if not location:
+                            raise ValueError("Redirect response missing Location header.")
+                        current_url = urljoin(str(resp.url), location)
+                        continue
+                    resp.raise_for_status()
+                    return _HTML_TAG_RE.sub(" ", resp.text)
+            raise ValueError("Exceeded maximum redirect hops (3).")
 
         try:
             clean_text = await execute_with_controls(
