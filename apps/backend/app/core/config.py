@@ -15,6 +15,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEFAULT_JWT_SECRET_KEY = "change-me-in-env-use-32-plus-char-random-secret"  # noqa: S105
+
 
 class Environment(StrEnum):
     """Supported runtime deployment environments."""
@@ -55,7 +57,7 @@ class Settings(BaseSettings):
 
     # Security & JWT Auth
     JWT_SECRET_KEY: SecretStr = Field(
-        default=SecretStr("change-me-in-env-use-32-plus-char-random-secret")
+        default=SecretStr(DEFAULT_JWT_SECRET_KEY)
     )
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1, le=1440)
@@ -174,6 +176,17 @@ class Settings(BaseSettings):
     def model_post_init(self, __context: object) -> None:
         """Enforce non-negotiable telemetry flags and safe environment defaults."""
         super().model_post_init(__context)
+        if self.ENVIRONMENT not in {Environment.DEVELOPMENT, Environment.TESTING}:
+            jwt_secret = self.JWT_SECRET_KEY.get_secret_value()
+            if (
+                not jwt_secret.strip()
+                or jwt_secret == DEFAULT_JWT_SECRET_KEY
+                or len(jwt_secret) < 32
+            ):
+                raise ValueError(
+                    "JWT_SECRET_KEY must be overridden from the default and be at least "
+                    "32 characters outside development/testing environments."
+                )
         os.environ["LANGSMITH_TRACING"] = "false"
         os.environ["LANGSMITH_OTEL_ENABLED"] = "false"
 
