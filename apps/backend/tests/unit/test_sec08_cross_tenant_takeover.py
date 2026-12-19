@@ -97,8 +97,9 @@ async def test_unverified_user_cannot_switch_org_or_list_other_orgs_in_me() -> N
 
     async with app.router.lifespan_context(app):
         app.state.container.database = _mock_db_with_session(MagicMock())
-        with patch("app.api.deps.IdentityRepository", return_value=mock_repo), patch(
-            "app.api.v1.endpoints.auth.IdentityRepository", return_value=mock_repo
+        with (
+            patch("app.api.deps.IdentityRepository", return_value=mock_repo),
+            patch("app.api.v1.endpoints.auth.IdentityRepository", return_value=mock_repo),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -178,8 +179,9 @@ async def test_verified_user_cannot_switch_into_unverified_target_membership() -
 
     async with app.router.lifespan_context(app):
         app.state.container.database = _mock_db_with_session(MagicMock())
-        with patch("app.api.deps.IdentityRepository", return_value=mock_repo), patch(
-            "app.api.v1.endpoints.auth.IdentityRepository", return_value=mock_repo
+        with (
+            patch("app.api.deps.IdentityRepository", return_value=mock_repo),
+            patch("app.api.v1.endpoints.auth.IdentityRepository", return_value=mock_repo),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as client:

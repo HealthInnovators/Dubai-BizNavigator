@@ -56,9 +56,7 @@ class Settings(BaseSettings):
     )
 
     # Security & JWT Auth
-    JWT_SECRET_KEY: SecretStr = Field(
-        default=SecretStr(DEFAULT_JWT_SECRET_KEY)
-    )
+    JWT_SECRET_KEY: SecretStr = Field(default=SecretStr(DEFAULT_JWT_SECRET_KEY))
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1, le=1440)
     REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=7, ge=1, le=90)

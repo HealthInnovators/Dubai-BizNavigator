@@ -279,9 +279,15 @@ async def test_post_regulatory_sources_requires_platform_manage() -> None:
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as client:
-                r1 = await client.post("/api/v1/regulatory/sources", headers=advisor_headers, json=payload)
+                r1 = await client.post(
+                    "/api/v1/regulatory/sources", headers=advisor_headers, json=payload
+                )
                 assert r1.status_code == 403
-                r2 = await client.post("/api/v1/regulatory/sources", headers=org_admin_headers, json=payload)
+                r2 = await client.post(
+                    "/api/v1/regulatory/sources", headers=org_admin_headers, json=payload
+                )
                 assert r2.status_code == 403
-                r3 = await client.post("/api/v1/regulatory/sources", headers=platform_headers, json=payload)
+                r3 = await client.post(
+                    "/api/v1/regulatory/sources", headers=platform_headers, json=payload
+                )
                 assert r3.status_code == 201

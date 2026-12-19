@@ -43,6 +43,7 @@ def validate_upload_content_type(content_type: str | None) -> str:
         )
     return media_type
 
+
 DocumentClass = Literal[
     "passport",
     "emirates_id",

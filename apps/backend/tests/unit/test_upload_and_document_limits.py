@@ -80,9 +80,7 @@ async def test_upload_rejects_disallowed_content_type_and_oversized_stream(
 
                 # Lower cap temporarily in endpoint module to keep test memory tiny
                 monkeypatch.setattr("app.api.v1.endpoints.registration.MAX_UPLOAD_BYTES", 1024)
-                monkeypatch.setattr(
-                    "app.api.v1.endpoints.registration._UPLOAD_CHUNK_BYTES", 256
-                )
+                monkeypatch.setattr("app.api.v1.endpoints.registration._UPLOAD_CHUNK_BYTES", 256)
                 too_large = await client.post(
                     f"/api/v1/registration/workspaces/{ws_id}/documents",
                     headers=headers,

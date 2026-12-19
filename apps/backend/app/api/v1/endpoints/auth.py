@@ -695,9 +695,7 @@ async def get_current_principal(
         memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
 
     visible_memberships = (
-        memberships
-        if email_verified
-        else [m for m in memberships if m.tenant_id == auth.tenant_id]
+        memberships if email_verified else [m for m in memberships if m.tenant_id == auth.tenant_id]
     )
     perms = sorted(p.value for p in get_permissions_for_role(auth.role))
     return AuthenticatedPrincipalResponse(
@@ -742,9 +740,7 @@ async def update_profile(
         memberships = await IdentityRepository(lookup_sess).lookup_memberships_by_email(email)
 
     visible_memberships = (
-        memberships
-        if email_verified
-        else [m for m in memberships if m.tenant_id == auth.tenant_id]
+        memberships if email_verified else [m for m in memberships if m.tenant_id == auth.tenant_id]
     )
     return AuthenticatedPrincipalResponse(
         user_id=auth.user_id,
@@ -803,7 +799,9 @@ async def oidc_callback(
     target_user_id: uuid.UUID | None = None
 
     if payload.organization_id is not None:
-        if (existing_link is None or existing_link.tenant_id != payload.organization_id) and not claims.email_verified:
+        if (
+            existing_link is None or existing_link.tenant_id != payload.organization_id
+        ) and not claims.email_verified:
             raise AuthenticationError(
                 "OIDC email must be verified before matching or linking an existing account."
             )

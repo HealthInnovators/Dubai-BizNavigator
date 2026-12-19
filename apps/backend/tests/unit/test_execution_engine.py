@@ -59,7 +59,9 @@ async def test_workflow_step_failure_emits_workflow_failed_without_secret_leak(
     )
 
     async def _failing_step(*_args: object, **_kwargs: object) -> object:
-        raise RuntimeError("secret_token=sk-ant-api03-XYZ9876543210\nTraceback (most recent call last)")
+        raise RuntimeError(
+            "secret_token=sk-ant-api03-XYZ9876543210\nTraceback (most recent call last)"
+        )
 
     with patch(
         "app.workflows.setup_graph.execute_licensing_strategist",

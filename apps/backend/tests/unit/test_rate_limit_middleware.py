@@ -117,9 +117,7 @@ async def test_rate_limiter_enforces_default_auth_and_workflow_tiers() -> None:
                 for _ in range(4):
                     resp = await client.post("/api/v1/auth/verify-email", json={"token": "bad"})
                     assert resp.status_code != 429
-                auth_blocked = await client.post(
-                    "/api/v1/auth/verify-email", json={"token": "bad"}
-                )
+                auth_blocked = await client.post("/api/v1/auth/verify-email", json={"token": "bad"})
                 assert auth_blocked.status_code == 429
                 assert "Retry-After" in auth_blocked.headers
 

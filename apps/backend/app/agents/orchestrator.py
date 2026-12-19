@@ -96,9 +96,7 @@ def _resolve_chat_model(settings: Settings) -> BaseChatModel:
         )
     if not settings.is_testing:
         required_key = (
-            "ANTHROPIC_API_KEY"
-            if settings.LLM_PROVIDER == "anthropic"
-            else "OPENAI_API_KEY"
+            "ANTHROPIC_API_KEY" if settings.LLM_PROVIDER == "anthropic" else "OPENAI_API_KEY"
         )
         raise RuntimeError(
             f"Missing required LLM credentials ({required_key}) for provider "
@@ -448,11 +446,7 @@ class DubaiBizNavigatorOrchestrator:
                 ):
                     if mode == "custom" and isinstance(chunk, dict):
                         yield chunk
-                    elif (
-                        mode == "updates"
-                        and isinstance(chunk, dict)
-                        and "__interrupt__" in chunk
-                    ):
+                    elif mode == "updates" and isinstance(chunk, dict) and "__interrupt__" in chunk:
                         self._hitl_pause_starts[thread_key] = time.perf_counter()
                         interrupt_tuple = chunk["__interrupt__"]
                         payload = (
